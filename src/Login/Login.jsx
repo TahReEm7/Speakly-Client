@@ -4,9 +4,8 @@ import { FcGoogle } from "react-icons/fc";
 import { Link, useLocation, useNavigate } from "react-router";
 import { motion } from "framer-motion";
 import { toast, Toaster } from "react-hot-toast";
-
-import { AuthContext } from "../Contexts/AuthContext";
 import { Helmet } from "react-helmet";
+import { AuthContext } from "../Context/AuthContext";
 
 const fadeIn = {
   hidden: { opacity: 0, y: 30 },
