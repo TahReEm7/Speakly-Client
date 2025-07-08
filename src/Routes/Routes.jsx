@@ -4,6 +4,7 @@ import Home from "../Pages/Home/Home";
 import Membership from "../Pages/Membership/Membership";
 import Login from "../Login/Login";
 import Registration from "../Login/Registration";
+import DashboardLayout from "../Layout/DashboardLayout";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -16,6 +17,16 @@ const router = createBrowserRouter([
       {
         path: "membership", 
         element: <Membership />,
+      },
+    ],
+  },
+  {
+    path: "/dashboard",
+    element: <DashboardLayout />,
+    children: [
+      {
+        index: true,
+        element: <div>Dashboard Home</div>, 
       },
     ],
   },
