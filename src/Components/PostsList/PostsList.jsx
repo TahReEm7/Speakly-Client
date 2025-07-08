@@ -32,29 +32,40 @@ const PostVotes = ({ postId, initialUpvotes = 0, initialDownvotes = 0 }) => {
 
   return (
     <div className="flex flex-col items-center w-10 text-gray-500">
-      <button onClick={() => handleVote(1)} className={`hover:text-green-600 ${userVote === 1 && "text-green-600"}`}>
+      <button
+        onClick={() => handleVote(1)}
+        className={`hover:text-green-600 ${userVote === 1 && "text-green-600"}`}
+      >
         <FaArrowUp />
       </button>
       <span className="font-semibold">{upvotes - downvotes}</span>
-      <button onClick={() => handleVote(-1)} className={`hover:text-red-600 ${userVote === -1 && "text-red-600"}`}>
+      <button
+        onClick={() => handleVote(-1)}
+        className={`hover:text-red-600 ${userVote === -1 && "text-red-600"}`}
+      >
         <FaArrowDown />
       </button>
     </div>
   );
 };
 
-const PostsList = () => {
+const PostsList = ({selectedTag}) => {
+  console.log(selectedTag);
   const axiosSecure = useAxiosSecure();
   const [page, setPage] = useState(1);
   const [sortBy, setSortBy] = useState("newest"); // 'newest' | 'top'
   const limit = 5;
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["posts", page, sortBy],
+    queryKey: ["posts", page, selectedTag],
     queryFn: async () => {
-      const res = await axiosSecure.get(`/posts?page=${page}&limit=${limit}&sort=${sortBy}`);
+      const query = selectedTag
+        ? `?page=${page}&limit=${limit}&tag=${selectedTag}`
+        : `?page=${page}&limit=${limit}`;
+      const res = await axiosSecure.get(`/posts${query}`);
       return res.data;
     },
+    refetchOnWindowFocus: false,
     keepPreviousData: true,
   });
 
@@ -65,7 +76,7 @@ const PostsList = () => {
   const totalPages = Math.ceil(total / limit);
 
   return (
-    <div className="max-w-11/12 mx-auto my-5 space-y-6">
+    <div className="mx-auto my-5 space-y-6">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-bold">Latest Posts</h2>
 
@@ -73,7 +84,7 @@ const PostsList = () => {
           value={sortBy}
           onChange={(e) => {
             setSortBy(e.target.value);
-            setPage(1); // Reset to page 1 when sorting changes
+            setPage(1); 
           }}
           className="select select-sm select-bordered"
         >
@@ -126,7 +137,9 @@ const PostsList = () => {
         {[...Array(totalPages).keys()].map((p) => (
           <button
             key={p}
-            className={`btn btn-sm ${p + 1 === page ? "btn-primary" : "btn-outline"}`}
+            className={`btn btn-sm ${
+              p + 1 === page ? "btn-primary" : "btn-outline"
+            }`}
             onClick={() => setPage(p + 1)}
           >
             {p + 1}

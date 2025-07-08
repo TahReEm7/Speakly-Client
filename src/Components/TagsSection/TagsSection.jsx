@@ -1,28 +1,34 @@
-import React, { useState } from "react";
+import React from "react";
 
-const TagsSection = () => {
-  const tags = ["All","tech", "general", "others", "random"];
-  const [activeTag, setActiveTag] = useState(null);
-
-  const handleTagClick = (tag) => {
-    setActiveTag(tag);
-    // Later: replace with API call or context state update
-    console.log("Filter by tag:", tag);
-  };
+const TagsSection = ({ selectedTag, setSelectedTag }) => {
+  const tags = ["javascript", "react", "mongodb", "firebase", "auth"];
 
   return (
-    <section className="bg-base-100 p-4 rounded text-center shadow-md">
-      <h2 className="text-lg font-semibold mb-3">Browse by Tags</h2>
-      <div className="flex flex-wrap gap-3 max-w-7xl mx-auto justify-center">
+    <section className="max-w-7xl mx-auto px-4 py-6">
+      <div className="text-center mb-4">
+        <h2 className="text-xl font-semibold text-base-content">Search by Tags</h2>
+        <p className="text-sm text-gray-500">Click on a tag to filter related posts</p>
+      </div>
+
+      <div className="flex flex-wrap justify-center gap-3">
+        <button
+          onClick={() => setSelectedTag(null)}
+          className={`px-4 py-1.5 text-sm rounded-full transition-all border 
+            ${!selectedTag
+              ? "bg-primary text-white border-primary"
+              : "bg-base-200 text-base-content hover:bg-base-300"}`}
+        >
+          All
+        </button>
+
         {tags.map((tag) => (
           <button
             key={tag}
-            onClick={() => handleTagClick(tag)}
-            className={`px-4 py-2 text-sm font-medium rounded-full transition ${
-              activeTag === tag
-                ? "bg-primary text-white"
-                : "bg-base-200 hover:bg-primary hover:text-white"
-            }`}
+            onClick={() => setSelectedTag(tag)}
+            className={`px-4 py-1.5 text-sm rounded-full transition-all border 
+              ${selectedTag === tag
+                ? "bg-primary text-white border-primary"
+                : "bg-base-200 text-base-content hover:bg-base-300"}`}
           >
             #{tag}
           </button>
