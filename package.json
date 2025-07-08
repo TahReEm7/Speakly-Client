@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.11",
+    "@tanstack/react-query": "^5.81.5",
+    "@tanstack/react-query-devtools": "^5.81.5",
     "axios": "^1.10.0",
     "firebase": "^11.10.0",
     "framer-motion": "^12.23.0",
@@ -26,6 +28,7 @@
     "react-scroll": "^1.9.3",
     "react-select": "^5.10.1",
     "react-share": "^5.2.2",
+    "react-spinners": "^0.17.0",
     "recharts": "^3.0.2",
     "tailwindcss": "^4.1.11"
   },

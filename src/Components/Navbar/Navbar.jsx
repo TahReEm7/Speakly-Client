@@ -1,10 +1,11 @@
-import { useContext, useState } from "react";
+import { useContext, useState, useEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { FaBars, FaBell, FaComments } from "react-icons/fa";
 import { FiLogOut } from "react-icons/fi";
 import ThemeToggle from "../../Context/ThemeContext";
 import { AuthContext } from "../../Context/AuthContext";
 import { scroller } from "react-scroll";
+import useAxiosSecure from "../../Hooks/useAxiosSecure"; // Adjust path as needed
 
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -16,21 +17,34 @@ const Navbar = () => {
   const navigate = useNavigate();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  // Announcement for screen readers
-  const announcements = [
-    { id: 1, message: "...", date: "..." },
-    { id: 2, message: "...", date: "..." },
-  ];
+  const axiosSecure = useAxiosSecure();
 
-  const announcementCount = announcements.length;
+  // State to hold announcements count
+  const [announcementCount, setAnnouncementCount] = useState(0);
+
+  // Fetch announcements count on mount
+  useEffect(() => {
+    const fetchAnnouncementsCount = async () => {
+      try {
+        const response = await axiosSecure.get("/announcements");
+        const announcements = response.data || [];
+        setAnnouncementCount(announcements.length);
+      } catch (error) {
+        console.error("Failed to fetch announcements count:", error);
+      }
+    };
+
+    fetchAnnouncementsCount();
+  }, [axiosSecure]);
 
   const handleNotificationClick = () => {
-   scroller.scrollTo("announcements", {
+    scroller.scrollTo("announcements", {
       duration: 500,
       delay: 0,
       smooth: "easeInOutQuart",
-      offset: -70, 
+      offset: -70,
     });
+    setIsDrawerOpen(false); // Close drawer if open
   };
 
   const handleLogout = async () => {
@@ -231,6 +245,11 @@ const Navbar = () => {
             >
               <FaBell className="mr-2" size={20} />
               Notifications
+              {announcementCount > 0 && (
+                <span className="ml-auto bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
+                  {announcementCount}
+                </span>
+              )}
             </button>
 
             {user ? (

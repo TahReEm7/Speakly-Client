@@ -18,6 +18,10 @@ const router = createBrowserRouter([
         path: "membership", 
         element: <Membership />,
       },
+      {
+        path : "posts/:postId",
+        element: <div>Post Details</div>,
+      }
     ],
   },
   {

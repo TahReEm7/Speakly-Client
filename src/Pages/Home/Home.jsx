@@ -4,6 +4,7 @@ import BannerSection from '../../Components/Banner/BannerSection';
 import { Tag } from 'lucide-react';
 import TagsSection from '../../Components/TagsSection/TagsSection';
 import AnnouncementsSection from '../../Components/Announcments/AnnouncementsSection';
+import PostsList from '../../Components/PostsList/PostsList';
 
 const Home = () => {
     return (
@@ -14,6 +15,7 @@ const Home = () => {
             <BannerSection></BannerSection>
             <TagsSection></TagsSection>
             <AnnouncementsSection></AnnouncementsSection>
+            <PostsList></PostsList>
         </div>
     );
 };
