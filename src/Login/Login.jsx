@@ -98,7 +98,7 @@ const Login = () => {
   return (
     <main className="w-full min-h-screen bg-gradient-to-br from-green-400 to-green-200 flex items-center justify-center p-6">
        <Helmet>
-        <title>Login || CircleUp</title>
+        <title>Login || Speakly</title>
       </Helmet>
       <motion.form
         onSubmit={handleLogin}

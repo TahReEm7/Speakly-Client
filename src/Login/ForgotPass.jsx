@@ -17,7 +17,7 @@ const ForgotPass = () => {
   return (
     <div className="max-w-3xl mx-auto my-10 p-6 bg-green-200 shadow-xl rounded-xl">
        <Helmet>
-        <title>Forgot Password || CircleUp</title>
+        <title>Forgot Password || Speakly</title>
       </Helmet>
       <div className="p-4">
         <h2 className="text-xl font-bold mb-2">Reset Password</h2>

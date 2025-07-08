@@ -1,8 +1,9 @@
 import { createBrowserRouter } from "react-router-dom";
 import HomeLayout from "../Layout/HomeLayout";
 import Home from "../Pages/Home/Home";
+import Membership from "../Pages/Membership/Membership";
 import Login from "../Login/Login";
-
+import Registration from "../Login/Registration";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -10,17 +11,21 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Home />, // ✅ FIXED
+        element: <Home />, 
       },
       {
-        path: "membership", // ✅ Don't need slash for nested route
-        element: <div>Membership Page</div>,
+        path: "membership", 
+        element: <Membership />,
       },
     ],
   },
   {
     path: "/login",
     element: <Login />,
+  },
+    {
+    path: "/registration",
+    element: <Registration />,
   },
 ]);
 
