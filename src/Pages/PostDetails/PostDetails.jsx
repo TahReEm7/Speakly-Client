@@ -23,6 +23,43 @@ const PostDetails = () => {
   const [userVote, setUserVote] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentText, setCommentText] = useState("");
+  const [editingCommentId, setEditingCommentId] = useState(null);
+const [editedText, setEditedText] = useState("");
+
+const handleEditComment = async (commentId) => {
+  try {
+    const res = await axiosSecure.patch(`/posts/${id}/comments/${commentId}`, {
+      comment: editedText,
+    });
+    if (res.data?.modifiedCount === 1) {
+      setComments((prev) =>
+        prev.map((c) =>
+          c._id === commentId ? { ...c, comment: editedText } : c
+        )
+      );
+      setEditingCommentId(null);
+      setEditedText("");
+    }
+  } catch (err) {
+    console.error("Failed to edit comment:", err);
+  }
+};
+
+const handleDeleteComment = async (commentId) => {
+  const confirm = window.confirm("Delete this comment?");
+  if (!confirm) return;
+  try {
+    const res = await axiosSecure.delete(
+      `/posts/${id}/comments/${commentId}`
+    );
+    if (res.data?.modifiedCount === 1) {
+      setComments((prev) => prev.filter((c) => c._id !== commentId));
+    }
+  } catch (err) {
+    console.error("Failed to delete comment:", err);
+  }
+};
+
 
   useEffect(() => {
     if (!id) return;
@@ -204,13 +241,68 @@ const PostDetails = () => {
         )}
 {comments.map((c) => (
   <div key={c._id} className="mb-4 p-3 bg-gray-50 rounded-lg">
-    <div className="font-semibold">{c.userName || "Anonymous"}</div>
-    <div className="text-sm text-gray-600">{c.comment}</div>
-    <div className="text-xs text-gray-400 mt-1">
-      {new Date(c.createdAt).toLocaleString()}
+    <div className="flex justify-between items-start">
+      <div className="w-full">
+        <div className="font-semibold">{c.userName || "Anonymous"}</div>
+
+        {editingCommentId === c._id ? (
+          <>
+            <textarea
+              value={editedText}
+              onChange={(e) => setEditedText(e.target.value)}
+              rows="2"
+              className="w-full mt-2 p-2 border rounded focus:outline-none focus:ring focus:ring-blue-300"
+            />
+            <div className="mt-2 flex gap-2">
+              <button
+                onClick={() => handleEditComment(c._id)}
+                className="px-3 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700"
+              >
+                Save
+              </button>
+              <button
+                onClick={() => {
+                  setEditingCommentId(null);
+                  setEditedText('');
+                }}
+                className="px-3 py-1 text-sm bg-gray-400 text-white rounded hover:bg-gray-500"
+              >
+                Cancel
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="text-sm text-gray-600 mt-1">{c.comment}</div>
+        )}
+
+        <div className="text-xs text-gray-400 mt-1">
+          {new Date(c.createdAt).toLocaleString()}
+        </div>
+      </div>
+
+      {user?.displayName === c.userName && editingCommentId !== c._id && (
+        <div className="flex flex-col items-end gap-1 ml-3">
+          <button
+            onClick={() => {
+              setEditingCommentId(c._id);
+              setEditedText(c.comment);
+            }}
+            className="text-blue-600 text-sm hover:underline"
+          >
+            Edit
+          </button>
+          <button
+            onClick={() => handleDeleteComment(c._id)}
+            className="text-red-500 text-sm hover:underline"
+          >
+            Delete
+          </button>
+        </div>
+      )}
     </div>
   </div>
 ))}
+
 
       </div>
     </div>
