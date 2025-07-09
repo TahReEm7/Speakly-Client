@@ -62,7 +62,7 @@ const MyPost = () => {
             <thead className="bg-blue-100 text-blue-700">
               <tr>
                 <th className="p-3 text-left">Title</th>
-                <th className="p-3 text-left">Tags</th>
+                <th className="p-3 text-center">Comments</th>
                 <th className="p-3 text-center">Upvotes</th>
                 <th className="p-3 text-center">Downvotes</th>
                 <th className="p-3 text-center">Created</th>
@@ -73,7 +73,9 @@ const MyPost = () => {
               {myPosts.map((post) => (
                 <tr key={post._id} className="hover:bg-gray-50">
                   <td className="p-3">{post.title}</td>
-                  <td className="p-3">{post.tags?.join(", ")}</td>
+                  <td className="p-3 text-center">
+                    {post.comments.length}
+                  </td>
                   <td className="p-3 text-center">{post.upvotes}</td>
                   <td className="p-3 text-center">{post.downvotes}</td>
                   <td className="p-3 text-center text-sm text-gray-500">
