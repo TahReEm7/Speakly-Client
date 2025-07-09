@@ -10,6 +10,9 @@ import PrivateRoute from "./PrivateRoute";
 import DashHome from "../Dashboard/Home/DashHome";
 import UpdateProfile from "../Pages/Profile/UpdateProfile";
 import Profile from "../Pages/Profile/Profile";
+import AddPost from "../Pages/Add Post/AddPost";
+import MyPost from "../Pages/My Post/MyPost";
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -27,6 +30,7 @@ const router = createBrowserRouter([
         path: "posts/:id",
         element: <PostDetails />,
       },
+    
     ],
   },
   {
@@ -53,6 +57,14 @@ const router = createBrowserRouter([
     path: "/dashboard/profile-update",
     Component: UpdateProfile,
   },
+  {
+    path: "/dashboard/add-post",
+    element: <PrivateRoute><AddPost /></PrivateRoute>,
+  },
+  {
+    path : "/dashboard/my-posts",
+    element: <PrivateRoute><MyPost></MyPost></PrivateRoute>,
+  }
     ],
   },
   {

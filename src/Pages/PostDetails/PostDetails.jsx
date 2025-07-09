@@ -10,12 +10,13 @@ import {
   FaArrowLeft,
 } from "react-icons/fa";
 import { MdDeleteForever } from "react-icons/md";
-import useAxiosSecure from "../../hooks/useAxiosSecure";
-import { AuthContext } from "../../context/AuthContext";
+
 import GlobalLoader from "../../Components/Loader/Loader";
 import toast, { Toaster } from "react-hot-toast";
 import Swal from "sweetalert2";
 import { Helmet } from "react-helmet";
+import useAxiosSecure from "../../Hooks/useAxiosSecure";
+import { AuthContext } from "../../Context/AuthContext";
 
 const PostDetails = () => {
   const { id } = useParams();
@@ -426,7 +427,7 @@ const PostDetails = () => {
       {/* Author & Time */}
       <div className="flex items-center mb-4">
         <img
-          src={post.author?.image}
+          src={post.author?.photoURL}
           alt={post.author?.name}
           className="w-12 h-12 rounded-full object-cover"
         />
