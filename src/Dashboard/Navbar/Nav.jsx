@@ -16,7 +16,7 @@ const Nav = () => {
   const navItemClass = ({ isActive }) =>
     isActive
       ? "flex items-center gap-2 p-3 bg-blue-100 text-blue-700 font-semibold rounded"
-      : "flex items-center gap-2 p-3  hover:bg-gray-100 rounded";
+      : "flex items-center gap-2 p-3 hover:bg-gray-100 rounded";
 
   const closeDrawer = () => setIsOpen(false);
 

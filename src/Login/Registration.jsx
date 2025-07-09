@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import toast, { Toaster } from "react-hot-toast";
 import { Helmet } from "react-helmet";
 import { AuthContext } from "../Context/AuthContext";
+import { saveUserToDb } from "../Components/saveUserToDb/saveUserToDb";
 
 const fadeIn = {
   hidden: { opacity: 0, y: 30 },
@@ -73,30 +74,29 @@ const Signup = () => {
   }
 
   // If all validation passes
-  createUser(email, password)
-    .then((result) => {
-      const user = result.user;
-      return updateProfile(user, { displayName: name, photoURL: photoURL });
-    })
-    .then(() => {
-      toast.success("Registration successful!");
-      navigate("/login");
-    })
-    .catch((error) => {
-      toast.error("Registration failed: " + error.message);
-    });
+ createUser(email, password)
+  .then(async (result) => {
+    const user = result.user;
+    await updateProfile(user, { displayName: name, photoURL: photoURL });
+    await saveUserToDb(user); 
+    toast.success("Registration successful!");
+    navigate("/login");
+  })
+  .catch((error) => {
+    toast.error("Registration failed: " + error.message);
+  });
 };
 
 
-  const handleGoogleLogIn = () => {
-    googleSignIn()
-      .then(() => {
-        toast.success("Signed in with Google!");
-        navigate(from, { replace: true });
-      })
-      .catch(() => setError("Google sign-in failed."));
-  };
-
+const handleGoogleLogIn = () => {
+  googleSignIn()
+    .then(async (result) => {
+      await saveUserToDb(result.user); // ✅ Important
+      toast.success("Signed in with Google!");
+      navigate(from, { replace: true });
+    })
+    .catch(() => setError("Google sign-in failed."));
+};
   const handlePasswordChange = (e) => {
     const val = e.target.value;
     setPassword(val);

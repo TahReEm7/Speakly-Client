@@ -8,6 +8,8 @@ import DashboardLayout from "../Layout/DashboardLayout";
 import PostDetails from "../Pages/PostDetails/PostDetails";
 import PrivateRoute from "./PrivateRoute";
 import DashHome from "../Dashboard/Home/DashHome";
+import UpdateProfile from "../Pages/Profile/UpdateProfile";
+import Profile from "../Pages/Profile/Profile";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -15,34 +17,49 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Home />, 
+        element: <Home />,
       },
       {
-        path: "membership", 
+        path: "membership",
         element: <Membership />,
       },
       {
-        path : "posts/:id",
-        element: <PostDetails />, 
-      }
+        path: "posts/:id",
+        element: <PostDetails />,
+      },
     ],
   },
   {
     path: "/dashboard",
-    element: <PrivateRoute><DashboardLayout /></PrivateRoute>,
+    element: (
+      <PrivateRoute>
+        <DashboardLayout />
+      </PrivateRoute>
+    ),
     children: [
       {
         index: true,
-        element: <DashHome></DashHome>, 
+        element: <DashHome></DashHome>,
       },
-      
+        {
+    path: "/dashboard/profile",
+    element: (
+      <PrivateRoute>
+        <Profile />
+      </PrivateRoute>
+    ),
+  },
+   {
+    path: "/dashboard/profile-update",
+    Component: UpdateProfile,
+  },
     ],
   },
   {
     path: "/login",
     element: <Login />,
   },
-    {
+  {
     path: "/registration",
     element: <Registration />,
   },
