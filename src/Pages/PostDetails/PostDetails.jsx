@@ -5,79 +5,68 @@ import {
   FaArrowDown,
   FaShareAlt,
   FaCommentDots,
+  FaReply,
+  FaEdit,
+  FaArrowLeft,
 } from "react-icons/fa";
+import { MdDeleteForever } from "react-icons/md";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
-import { AuthContext } from "../../context/AuthContext"; // Adjust the path
+import { AuthContext } from "../../context/AuthContext";
 import GlobalLoader from "../../Components/Loader/Loader";
+import toast, { Toaster } from "react-hot-toast";
+import Swal from "sweetalert2";
+import { Helmet } from "react-helmet";
 
 const PostDetails = () => {
   const { id } = useParams();
   const axiosSecure = useAxiosSecure();
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
-  console.log(user);
+
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
   const [upvotes, setUpvotes] = useState(0);
   const [downvotes, setDownvotes] = useState(0);
   const [userVote, setUserVote] = useState(null);
   const [comments, setComments] = useState([]);
+
+  // For new top-level comment input
   const [commentText, setCommentText] = useState("");
+
+  // For editing comment/reply
   const [editingCommentId, setEditingCommentId] = useState(null);
-const [editedText, setEditedText] = useState("");
+  const [editedText, setEditedText] = useState("");
 
-const handleEditComment = async (commentId) => {
-  try {
-    const res = await axiosSecure.patch(`/posts/${id}/comments/${commentId}`, {
-      comment: editedText,
-    });
-    if (res.data?.modifiedCount === 1) {
-      setComments((prev) =>
-        prev.map((c) =>
-          c._id === commentId ? { ...c, comment: editedText } : c
-        )
-      );
-      setEditingCommentId(null);
-      setEditedText("");
-    }
-  } catch (err) {
-    console.error("Failed to edit comment:", err);
-  }
-};
+  // For reply inputs per comment/reply id
+  // Keep reply inputs in a stable object keyed by comment id, so inputs don't lose focus on rerender
+  const [replyInputs, setReplyInputs] = useState({});
 
-const handleDeleteComment = async (commentId) => {
-  const confirm = window.confirm("Delete this comment?");
-  if (!confirm) return;
-  try {
-    const res = await axiosSecure.delete(
-      `/posts/${id}/comments/${commentId}`
-    );
-    if (res.data?.modifiedCount === 1) {
-      setComments((prev) => prev.filter((c) => c._id !== commentId));
-    }
-  } catch (err) {
-    console.error("Failed to delete comment:", err);
-  }
-};
+  // For showing all replies toggles per comment id
+  const [showAllReplies, setShowAllReplies] = useState({});
 
+  // Normalize replies recursively to ensure replies array always exists
+  const normalizeReplies = (commentsArray) =>
+    commentsArray.map((c) => ({
+      ...c,
+      replies: c.replies ? normalizeReplies(c.replies) : [],
+    }));
 
   useEffect(() => {
     if (!id) return;
-
+    setLoading(true);
     axiosSecure
       .get(`/posts/${id}`)
       .then((res) => {
         setPost(res.data);
         setUpvotes(res.data.upvotes || 0);
         setDownvotes(res.data.downvotes || 0);
-        setComments(res.data.comments || []);
+        setComments(normalizeReplies(res.data.comments || []));
       })
-      .catch((err) => {
-        console.error(err);
-      })
+      .catch((err) => console.error(err))
       .finally(() => setLoading(false));
   }, [id, axiosSecure]);
 
+  // Voting handlers
   const handleVote = async (type) => {
     if (!user) return navigate("/login");
 
@@ -87,17 +76,21 @@ const handleDeleteComment = async (commentId) => {
         setUpvotes((prev) => prev + 1);
         if (userVote === "down") setDownvotes((prev) => prev - 1);
         setUserVote("up");
+        toast.success("Upvoted!");
       } else {
         await axiosSecure.patch(`/posts/downvote/${id}`);
         setDownvotes((prev) => prev + 1);
         if (userVote === "up") setUpvotes((prev) => prev - 1);
         setUserVote("down");
+        toast.success("Downvoted!");
       }
     } catch (error) {
       console.error(`Error while ${type}voting:`, error);
+      toast.error(`Failed to ${type}vote. Please try again.`);
     }
   };
 
+  // Share handler
   const handleShare = () => {
     if (navigator.share) {
       navigator
@@ -112,6 +105,7 @@ const handleDeleteComment = async (commentId) => {
     }
   };
 
+  // Post top-level comment
   const handleCommentSubmit = async (e) => {
     e.preventDefault();
     if (!commentText.trim()) return;
@@ -127,20 +121,308 @@ const handleDeleteComment = async (commentId) => {
         newCommentPayload
       );
       if (res.data?.success) {
-        setComments([res.data.comment, ...comments]);
+        setComments((prev) => [res.data.comment, ...prev]);
         setCommentText("");
+        toast.success("Comment sent!");
       }
     } catch (err) {
       console.error("Failed to submit comment:", err);
+      toast.error("Failed to send comment. Please try again.");
     }
   };
 
-  if (loading) return <GlobalLoader></GlobalLoader>;
+  // Handle comment/reply edit
+  const handleEditComment = async (commentId) => {
+    if (!editedText.trim()) {
+      toast.error("Comment cannot be empty.");
+      return;
+    }
+
+    try {
+      const res = await axiosSecure.patch(`/posts/${id}/comments/${commentId}`, {
+        comment: editedText,
+      });
+      if (res.data?.modifiedCount === 1) {
+        const updateComments = (commentsList) =>
+          commentsList.map((c) => {
+            if (c._id === commentId) return { ...c, comment: editedText };
+            if (c.replies?.length)
+              return { ...c, replies: updateComments(c.replies) };
+            return c;
+          });
+        setComments((prev) => updateComments(prev));
+        setEditingCommentId(null);
+        setEditedText("");
+        toast.success("Comment edited!");
+      }
+    } catch (err) {
+      console.error("Failed to edit comment:", err);
+      toast.error("Failed to edit comment. Please try again.");
+    }
+  };
+
+  // Handle comment/reply delete with SweetAlert2
+  const handleDeleteComment = async (commentId) => {
+    try {
+      const result = await Swal.fire({
+        title: "Are you sure?",
+        text: "Delete this comment?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, delete it!",
+      });
+
+      if (!result.isConfirmed) return;
+
+      const res = await axiosSecure.delete(`/posts/${id}/comments/${commentId}`);
+      if (res.data?.modifiedCount === 1) {
+        // Remove comment recursively
+        const removeCommentById = (commentsList) =>
+          commentsList
+            .filter((c) => c._id !== commentId)
+            .map((c) =>
+              c.replies ? { ...c, replies: removeCommentById(c.replies) } : c
+            );
+
+        setComments((prev) => removeCommentById(prev));
+        toast.success("Comment deleted!");
+      }
+    } catch (err) {
+      console.error("Failed to delete comment:", err);
+      toast.error("Failed to delete comment. Please try again.");
+    }
+  };
+
+  // Handle reply input change for a specific comment/reply id
+  const handleReplyInputChange = (id, text) => {
+    setReplyInputs((prev) => ({ ...prev, [id]: text }));
+  };
+
+  // Submit reply to a comment/reply
+  const handleReplySubmit = async (parentCommentId) => {
+    const replyText = replyInputs[parentCommentId];
+    if (!replyText?.trim()) {
+      toast.error("Reply cannot be empty.");
+      return;
+    }
+
+    const newReplyPayload = {
+      userName: user?.displayName || "Anonymous",
+      comment: replyText.trim(),
+      parentId: parentCommentId,
+    };
+
+    try {
+      const res = await axiosSecure.post(
+        `/posts/${id}/comments`,
+        newReplyPayload
+      );
+      if (res.data?.success) {
+        // Add reply to the correct comment in state recursively
+        const addReplyById = (commentsList) =>
+          commentsList.map((c) => {
+            if (c._id === parentCommentId) {
+              const newReplies = c.replies
+                ? [...c.replies, res.data.comment]
+                : [res.data.comment];
+              return { ...c, replies: newReplies };
+            }
+            if (c.replies?.length) return { ...c, replies: addReplyById(c.replies) };
+            return c;
+          });
+
+        setComments((prev) => addReplyById(prev));
+        setReplyInputs((prev) => ({ ...prev, [parentCommentId]: "" }));
+        setShowAllReplies((prev) => ({ ...prev, [parentCommentId]: true })); // Show all after reply
+        toast.success("Reply sent!");
+      }
+    } catch (err) {
+      console.error("Failed to submit reply:", err);
+      toast.error("Failed to send reply. Please try again.");
+    }
+  };
+
+  // Toggle show all replies for a comment id
+  const toggleShowReplies = (commentId) => {
+    setShowAllReplies((prev) => ({
+      ...prev,
+      [commentId]: !prev[commentId],
+    }));
+  };
+
+  // Recursive component to render comments and their replies
+  const Comment = ({ comment }) => {
+    const isEditing = editingCommentId === comment._id;
+
+    // Show 2 replies by default, else all
+    const repliesToShow = showAllReplies[comment._id]
+      ? (comment.replies || [])
+      : (comment.replies || []).slice(0, 2);
+
+    return (
+      <div className="mb-4 p-3 bg-base-100 rounded-lg shadow-sm">
+        <div className="flex justify-between items-start">
+          <div className="w-full">
+            <div className="font-semibold">{comment.userName || "Anonymous"}</div>
+
+            {isEditing ? (
+              <>
+                <textarea
+                  value={editedText}
+                  onChange={(e) => setEditedText(e.target.value)}
+                  rows={2}
+                  className="w-full mt-2 p-2 border rounded focus:outline-none focus:ring focus:ring-blue-300"
+                />
+                <div className="mt-2 flex gap-2">
+                  <button
+                    onClick={() => handleEditComment(comment._id)}
+                    className="btn btn-success btn-sm"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={() => {
+                      setEditingCommentId(null);
+                      setEditedText("");
+                    }}
+                    className="btn btn-outline btn-sm"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="text-sm text-gray-600 mt-1 whitespace-pre-wrap">{comment.comment}</div>
+            )}
+
+            <div className="text-xs text-gray-400 mt-1">
+              {new Date(comment.createdAt).toLocaleString()}
+            </div>
+
+            {/* Reply button */}
+            {user && !isEditing && (
+              <button
+                onClick={() =>
+                  setReplyInputs((prev) => ({
+                    ...prev,
+                    [comment._id]: prev[comment._id] || "",
+                  }))
+                }
+                className="btn btn-link btn-xs mt-1 flex items-center gap-1"
+              >
+                <FaReply /> Reply
+              </button>
+            )}
+
+            {/* Reply form */}
+            {user && replyInputs.hasOwnProperty(comment._id) && (
+              <div className="mt-2">
+                <textarea
+                  value={replyInputs[comment._id]}
+                  onChange={(e) =>
+                    handleReplyInputChange(comment._id, e.target.value)
+                  }
+                  rows={2}
+                  placeholder="Write a reply..."
+                  className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:ring-blue-200"
+                />
+                <button
+                  onClick={() => handleReplySubmit(comment._id)}
+                  className="btn btn-primary btn-sm mt-1"
+                >
+                  Post Reply
+                </button>
+                <button
+                  onClick={() =>
+                    setReplyInputs((prev) => {
+                      const copy = { ...prev };
+                      delete copy[comment._id];
+                      return copy;
+                    })
+                  }
+                  className="btn btn-outline btn-sm mt-1 ml-2"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+
+            {/* Replies */}
+            <div className="ml-6 mt-4 border-l border-gray-300 pl-4">
+              {repliesToShow.map((reply) => (
+                <Comment key={reply._id} comment={reply} />
+              ))}
+
+              {comment.replies?.length > 2 && !showAllReplies[comment._id] && (
+                <button
+                  onClick={() => toggleShowReplies(comment._id)}
+                  className="btn btn-link btn-xs mt-2"
+                >
+                  Show all {comment.replies.length} replies
+                </button>
+              )}
+
+              {comment.replies?.length > 2 && showAllReplies[comment._id] && (
+                <button
+                  onClick={() => toggleShowReplies(comment._id)}
+                  className="btn btn-link btn-xs mt-2"
+                >
+                  Hide replies
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Edit/Delete buttons */}
+          {user?.displayName === comment.userName && !isEditing && (
+            <div className="flex flex-col items-end gap-1 ml-3">
+              <button
+                onClick={() => {
+                  setEditingCommentId(comment._id);
+                  setEditedText(comment.comment);
+                }}
+                className="text-blue-600 text-sm hover:underline flex items-center gap-1"
+              >
+                <FaEdit /> Edit
+              </button>
+              <button
+                onClick={() => handleDeleteComment(comment._id)}
+                className="text-red-500 text-sm hover:underline flex items-center gap-1"
+              >
+                <MdDeleteForever /> Delete
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  if (loading) return <GlobalLoader />;
   if (!post)
-    return <div className="text-center mt-10 text-red-500">Post not found</div>;
+    return (
+      <div className="text-center mt-10 text-red-500">Post not found</div>
+    );
 
   return (
-    <div className="max-w-2xl mx-auto bg-white shadow-md rounded-xl p-6 mt-8">
+  
+    <div className="max-w-2xl mx-auto bg-base-300 shadow-md rounded-xl p-6 mt-8">
+          <Helmet>
+        <title>{post.title} || Speakly</title>
+    </Helmet>
+      {/* Toast container */}
+      <Toaster position="top-right" />
+
+      {/* Back Button */}
+      <button
+        onClick={() => navigate(-1)}
+        className="btn btn-outline mb-4 flex items-center gap-2"
+      >
+        <FaArrowLeft /> Back
+      </button>
+
       {/* Author & Time */}
       <div className="flex items-center mb-4">
         <img
@@ -158,7 +440,7 @@ const handleDeleteComment = async (commentId) => {
 
       {/* Title & Content */}
       <h2 className="text-2xl font-bold mb-3">{post.title}</h2>
-      <p className="text-gray-700 mb-4">{post.contentSnippet}</p>
+      <p className="text-gray-700 mb-4 whitespace-pre-wrap">{post.contentSnippet}</p>
 
       {/* Tags */}
       <div className="flex flex-wrap gap-2 mb-4">
@@ -212,7 +494,7 @@ const handleDeleteComment = async (commentId) => {
             <textarea
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
-              rows="3"
+              rows={3}
               placeholder="Write your comment..."
               className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-200"
             />
@@ -239,71 +521,10 @@ const handleDeleteComment = async (commentId) => {
         {comments.length === 0 && (
           <p className="text-gray-500">No comments yet.</p>
         )}
-{comments.map((c) => (
-  <div key={c._id} className="mb-4 p-3 bg-gray-50 rounded-lg">
-    <div className="flex justify-between items-start">
-      <div className="w-full">
-        <div className="font-semibold">{c.userName || "Anonymous"}</div>
 
-        {editingCommentId === c._id ? (
-          <>
-            <textarea
-              value={editedText}
-              onChange={(e) => setEditedText(e.target.value)}
-              rows="2"
-              className="w-full mt-2 p-2 border rounded focus:outline-none focus:ring focus:ring-blue-300"
-            />
-            <div className="mt-2 flex gap-2">
-              <button
-                onClick={() => handleEditComment(c._id)}
-                className="px-3 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700"
-              >
-                Save
-              </button>
-              <button
-                onClick={() => {
-                  setEditingCommentId(null);
-                  setEditedText('');
-                }}
-                className="px-3 py-1 text-sm bg-gray-400 text-white rounded hover:bg-gray-500"
-              >
-                Cancel
-              </button>
-            </div>
-          </>
-        ) : (
-          <div className="text-sm text-gray-600 mt-1">{c.comment}</div>
-        )}
-
-        <div className="text-xs text-gray-400 mt-1">
-          {new Date(c.createdAt).toLocaleString()}
-        </div>
-      </div>
-
-      {user?.displayName === c.userName && editingCommentId !== c._id && (
-        <div className="flex flex-col items-end gap-1 ml-3">
-          <button
-            onClick={() => {
-              setEditingCommentId(c._id);
-              setEditedText(c.comment);
-            }}
-            className="text-blue-600 text-sm hover:underline"
-          >
-            Edit
-          </button>
-          <button
-            onClick={() => handleDeleteComment(c._id)}
-            className="text-red-500 text-sm hover:underline"
-          >
-            Delete
-          </button>
-        </div>
-      )}
-    </div>
-  </div>
-))}
-
-
+        {comments.map((c) => (
+          <Comment key={c._id} comment={c} />
+        ))}
       </div>
     </div>
   );

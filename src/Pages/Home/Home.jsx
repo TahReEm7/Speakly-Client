@@ -4,6 +4,7 @@ import BannerSection from '../../Components/Banner/BannerSection';
 import TagsSection from '../../Components/TagsSection/TagsSection';
 import AnnouncementsSection from '../../Components/Announcments/AnnouncementsSection';
 import PostsList from '../../Components/PostsList/PostsList';
+import { Toaster } from 'react-hot-toast';
 
 const Home = () => {
   const [selectedTag, setSelectedTag] = useState("");
@@ -15,7 +16,7 @@ const Home = () => {
       </Helmet>
 
       {/* Announcements and Banner */}
-
+     <Toaster position="top-right" />
       <BannerSection />
      <AnnouncementsSection />
 

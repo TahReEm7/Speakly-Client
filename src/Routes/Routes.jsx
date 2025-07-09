@@ -6,6 +6,8 @@ import Login from "../Login/Login";
 import Registration from "../Login/Registration";
 import DashboardLayout from "../Layout/DashboardLayout";
 import PostDetails from "../Pages/PostDetails/PostDetails";
+import PrivateRoute from "./PrivateRoute";
+import DashHome from "../Dashboard/Home/DashHome";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -27,12 +29,13 @@ const router = createBrowserRouter([
   },
   {
     path: "/dashboard",
-    element: <DashboardLayout />,
+    element: <PrivateRoute><DashboardLayout /></PrivateRoute>,
     children: [
       {
         index: true,
-        element: <div>Dashboard Home</div>, 
+        element: <DashHome></DashHome>, 
       },
+      
     ],
   },
   {
