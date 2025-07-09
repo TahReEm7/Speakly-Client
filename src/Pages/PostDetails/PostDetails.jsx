@@ -1,96 +1,106 @@
-import React, { useEffect, useState, useContext } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { FaArrowUp, FaArrowDown, FaShareAlt, FaCommentDots } from 'react-icons/fa';
-import useAxiosSecure from '../../hooks/useAxiosSecure';
-import { AuthContext } from '../../context/AuthContext'; // Adjust the path
+import React, { useEffect, useState, useContext } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import {
+  FaArrowUp,
+  FaArrowDown,
+  FaShareAlt,
+  FaCommentDots,
+} from "react-icons/fa";
+import useAxiosSecure from "../../hooks/useAxiosSecure";
+import { AuthContext } from "../../context/AuthContext"; // Adjust the path
+import GlobalLoader from "../../Components/Loader/Loader";
 
 const PostDetails = () => {
   const { id } = useParams();
   const axiosSecure = useAxiosSecure();
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
-
+  console.log(user);
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
   const [upvotes, setUpvotes] = useState(0);
   const [downvotes, setDownvotes] = useState(0);
   const [userVote, setUserVote] = useState(null);
   const [comments, setComments] = useState([]);
-  const [commentText, setCommentText] = useState('');
+  const [commentText, setCommentText] = useState("");
 
   useEffect(() => {
     if (!id) return;
 
-    axiosSecure.get(`/posts/${id}`)
-      .then(res => {
+    axiosSecure
+      .get(`/posts/${id}`)
+      .then((res) => {
         setPost(res.data);
         setUpvotes(res.data.upvotes || 0);
         setDownvotes(res.data.downvotes || 0);
         setComments(res.data.comments || []);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error(err);
       })
       .finally(() => setLoading(false));
   }, [id, axiosSecure]);
 
-  const handleVote = (type) => {
-    if (!user) return navigate('/login');
+  const handleVote = async (type) => {
+    if (!user) return navigate("/login");
 
-    if (type === 'up') {
-      if (userVote === 'up') {
-        setUpvotes(upvotes - 1);
-        setUserVote(null);
+    try {
+      if (type === "up") {
+        await axiosSecure.patch(`/posts/upvote/${id}`);
+        setUpvotes((prev) => prev + 1);
+        if (userVote === "down") setDownvotes((prev) => prev - 1);
+        setUserVote("up");
       } else {
-        setUpvotes(userVote === 'down' ? upvotes + 1 : upvotes + 1);
-        if (userVote === 'down') setDownvotes(downvotes - 1);
-        setUserVote('up');
+        await axiosSecure.patch(`/posts/downvote/${id}`);
+        setDownvotes((prev) => prev + 1);
+        if (userVote === "up") setUpvotes((prev) => prev - 1);
+        setUserVote("down");
       }
-    } else {
-      if (userVote === 'down') {
-        setDownvotes(downvotes - 1);
-        setUserVote(null);
-      } else {
-        setDownvotes(userVote === 'up' ? downvotes + 1 : downvotes + 1);
-        if (userVote === 'up') setUpvotes(upvotes - 1);
-        setUserVote('down');
-      }
+    } catch (error) {
+      console.error(`Error while ${type}voting:`, error);
     }
-
-    // Optional: call your API to save vote
   };
 
   const handleShare = () => {
     if (navigator.share) {
-      navigator.share({
-        title: post.title,
-        text: post.contentSnippet,
-        url: window.location.href,
-      }).catch(console.error);
+      navigator
+        .share({
+          title: post.title,
+          text: post.contentSnippet,
+          url: window.location.href,
+        })
+        .catch(console.error);
     } else {
-      alert('Share not supported in this browser');
+      alert("Share not supported in this browser");
     }
   };
 
-  const handleCommentSubmit = (e) => {
+  const handleCommentSubmit = async (e) => {
     e.preventDefault();
     if (!commentText.trim()) return;
 
-    const newComment = {
-      id: Date.now(),
-      author: { name: user?.name || 'Anonymous' },
-      text: commentText,
-      createdAt: new Date().toISOString(),
+    const newCommentPayload = {
+      userName: user?.displayName || "Anonymous",
+      comment: commentText.trim(),
     };
 
-    setComments([newComment, ...comments]);
-    setCommentText('');
-
-    // Optional: call your API to save comment
+    try {
+      const res = await axiosSecure.post(
+        `/posts/${id}/comments`,
+        newCommentPayload
+      );
+      if (res.data?.success) {
+        setComments([res.data.comment, ...comments]);
+        setCommentText("");
+      }
+    } catch (err) {
+      console.error("Failed to submit comment:", err);
+    }
   };
 
-  if (loading) return <div className="text-center mt-10">Loading post...</div>;
-  if (!post) return <div className="text-center mt-10 text-red-500">Post not found</div>;
+  if (loading) return <GlobalLoader></GlobalLoader>;
+  if (!post)
+    return <div className="text-center mt-10 text-red-500">Post not found</div>;
 
   return (
     <div className="max-w-2xl mx-auto bg-white shadow-md rounded-xl p-6 mt-8">
@@ -103,7 +113,9 @@ const PostDetails = () => {
         />
         <div className="ml-3">
           <h4 className="text-lg font-semibold">{post.author?.name}</h4>
-          <p className="text-sm text-gray-500">{new Date(post.createdAt).toLocaleString()}</p>
+          <p className="text-sm text-gray-500">
+            {new Date(post.createdAt).toLocaleString()}
+          </p>
         </div>
       </div>
 
@@ -126,15 +138,19 @@ const PostDetails = () => {
       {/* Voting + Share */}
       <div className="flex items-center gap-6 border-y py-4 mb-4">
         <button
-          onClick={() => handleVote('up')}
-          className={`flex items-center gap-2 text-xl transition ${userVote === 'up' ? 'text-blue-600' : 'text-gray-600'}`}
+          onClick={() => handleVote("up")}
+          className={`flex items-center gap-2 text-xl transition ${
+            userVote === "up" ? "text-blue-600" : "text-gray-600"
+          }`}
         >
           <FaArrowUp />
           <span>{upvotes}</span>
         </button>
         <button
-          onClick={() => handleVote('down')}
-          className={`flex items-center gap-2 text-xl transition ${userVote === 'down' ? 'text-red-500' : 'text-gray-600'}`}
+          onClick={() => handleVote("down")}
+          className={`flex items-center gap-2 text-xl transition ${
+            userVote === "down" ? "text-red-500" : "text-gray-600"
+          }`}
         >
           <FaArrowDown />
           <span>{downvotes}</span>
@@ -172,28 +188,30 @@ const PostDetails = () => {
           </form>
         ) : (
           <div className="text-gray-600 mb-6">
-            Please{' '}
+            Please{" "}
             <button
-              onClick={() => navigate('/login')}
+              onClick={() => navigate("/login")}
               className="text-blue-600 hover:underline font-medium"
             >
               login
-            </button>{' '}
+            </button>{" "}
             to comment.
           </div>
         )}
 
-        {comments.length === 0 && <p className="text-gray-500">No comments yet.</p>}
+        {comments.length === 0 && (
+          <p className="text-gray-500">No comments yet.</p>
+        )}
+{comments.map((c) => (
+  <div key={c._id} className="mb-4 p-3 bg-gray-50 rounded-lg">
+    <div className="font-semibold">{c.userName || "Anonymous"}</div>
+    <div className="text-sm text-gray-600">{c.comment}</div>
+    <div className="text-xs text-gray-400 mt-1">
+      {new Date(c.createdAt).toLocaleString()}
+    </div>
+  </div>
+))}
 
-        {comments.map((c) => (
-          <div key={c.id} className="mb-4 p-3 bg-gray-50 rounded-lg">
-            <div className="font-semibold">{c.author?.name || 'Anonymous'}</div>
-            <div className="text-sm text-gray-600">{c.text}</div>
-            <div className="text-xs text-gray-400 mt-1">
-              {new Date(c.createdAt).toLocaleString()}
-            </div>
-          </div>
-        ))}
       </div>
     </div>
   );
