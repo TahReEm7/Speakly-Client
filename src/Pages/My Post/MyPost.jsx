@@ -3,6 +3,7 @@ import { AuthContext } from "../../Context/AuthContext";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
+import GlobalLoader from "../../Components/Loader/Loader";
 
 const MyPost = () => {
   const { user } = useContext(AuthContext);
@@ -20,7 +21,6 @@ const MyPost = () => {
         setLoading(false);
       })
       .catch((err) => {
-        toast.error("No posts found or failed to fetch.");
         setLoading(false);
       });
   }, [user?.email, axiosSecure]);
@@ -44,7 +44,7 @@ const MyPost = () => {
     }
   };
 
-  if (loading) return <div className="text-center py-10">Loading posts...</div>;
+  if (loading) return <GlobalLoader></GlobalLoader>;
 
   return (
     <div className="max-w-5xl mx-auto p-6">
@@ -57,7 +57,7 @@ const MyPost = () => {
           You haven’t posted anything yet.
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto  rounded-md">
           <table className="min-w-full table-auto border border-gray-200 shadow">
             <thead className="bg-blue-100 text-blue-700">
               <tr>
@@ -84,7 +84,7 @@ const MyPost = () => {
                   <td className="p-3 text-center flex justify-center gap-2">
                     <td className="p-3 text-center flex justify-center gap-2">
                       <Link
-                        to={`/posts/${post._id}`}
+                        to={`/dashboard/comment/${post._id}`}
                         className="text-green-600 hover:underline text-sm"
                       >
                         Comments

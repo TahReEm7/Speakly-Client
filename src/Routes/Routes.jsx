@@ -12,6 +12,7 @@ import UpdateProfile from "../Pages/Profile/UpdateProfile";
 import Profile from "../Pages/Profile/Profile";
 import AddPost from "../Pages/Add Post/AddPost";
 import MyPost from "../Pages/My Post/MyPost";
+import CommentPage from "../Components/CommentPage/CommentPage";
 
 const router = createBrowserRouter([
   {
@@ -64,6 +65,10 @@ const router = createBrowserRouter([
   {
     path : "/dashboard/my-posts",
     element: <PrivateRoute><MyPost></MyPost></PrivateRoute>,
+  },
+  {
+    path: "/dashboard/comment/:postId",
+    Component: CommentPage,
   }
     ],
   },

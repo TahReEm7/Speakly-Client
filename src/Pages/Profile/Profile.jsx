@@ -1,7 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Helmet } from "react-helmet";
-
 import {
   FaUserEdit,
   FaCrown,
@@ -9,7 +8,6 @@ import {
   FaBirthdayCake,
 } from "react-icons/fa";
 import { MdOutlineVerifiedUser } from "react-icons/md";
-
 import { ClipLoader } from "react-spinners";
 import { AuthContext } from "../../Context/AuthContext";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
@@ -54,7 +52,6 @@ const Profile = () => {
   const {
     data: recentPosts = [],
     isLoading: postsLoading,
-    isError: postsError,
   } = useQuery({
     queryKey: ["userPosts", user?.email],
     queryFn: async () => {
@@ -72,8 +69,9 @@ const Profile = () => {
     );
   }
 
-  const { location, dob, bio, isMember } = profileData;
+  const { location, dob, bio, badge = "bronze" } = profileData;
   const age = calculateAge(dob);
+  const isGoldMember = badge?.toLowerCase() === "gold";
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-base-100">
@@ -92,13 +90,13 @@ const Profile = () => {
           <div className="flex-1">
             <h2 className="text-3xl font-bold text-blue-700 flex items-center gap-2">
               {user?.displayName}
-              {isMember ? (
+              {isGoldMember ? (
                 <span className="bg-yellow-100 text-yellow-600 text-sm font-semibold px-3 py-1 rounded-full flex items-center gap-1">
                   <FaCrown /> Gold Member
                 </span>
               ) : (
                 <span className="bg-amber-100 text-amber-600 text-sm font-semibold px-3 py-1 rounded-full flex items-center gap-1">
-                  <MdOutlineVerifiedUser /> Bronze Member
+                  <MdOutlineVerifiedUser /> {badge}
                 </span>
               )}
             </h2>
@@ -107,12 +105,12 @@ const Profile = () => {
               <strong className="text-blue-500">Email:</strong> {user?.email}
             </p>
 
-            <p className=" text-sm mt-1 flex items-center gap-1">
-              <FaMapMarkerAlt className="text-blue-500" />{" "}
+            <p className="text-sm mt-1 flex items-center gap-1">
+              <FaMapMarkerAlt className="text-blue-500" />
               {location || "Not Provided"}
             </p>
 
-            <p className=" text-sm mt-1 flex items-center gap-1">
+            <p className="text-sm mt-1 flex items-center gap-1">
               <FaBirthdayCake className="text-pink-500" />
               <span>
                 {dob || "N/A"} — {dob ? `${age} years old` : "Age Unknown"}
@@ -131,7 +129,7 @@ const Profile = () => {
 
             <button
               onClick={handleUpdate}
-              className="mt-4 inline-flex items-center gap-2 px-5 py-2 bg-blue-600  font-medium rounded-lg hover:bg-blue-700 transition"
+              className="mt-4 inline-flex items-center gap-2 px-5 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition"
             >
               <FaUserEdit /> Update Profile
             </button>
@@ -141,8 +139,8 @@ const Profile = () => {
         {/* Bio Section */}
         {bio && (
           <div className="mt-8">
-            <h3 className="text-xl font-semibold  mb-2">Bio</h3>
-            <p className=" text-justify leading-relaxed border-l-4 border-blue-500 pl-4 italic">
+            <h3 className="text-xl font-semibold mb-2">Bio</h3>
+            <p className="text-justify leading-relaxed border-l-4 border-blue-500 pl-4 italic">
               {bio}
             </p>
           </div>
@@ -151,9 +149,7 @@ const Profile = () => {
         {/* Recent Posts Section */}
         {!postsLoading && recentPosts?.length > 0 && (
           <div className="mt-10">
-            <h3 className="text-xl font-semibold  mb-4">
-             Your Recent Posts
-            </h3>
+            <h3 className="text-xl font-semibold mb-4">Your Recent Posts</h3>
             <div className="space-y-4">
               {recentPosts
                 .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
@@ -166,10 +162,10 @@ const Profile = () => {
                     <h4 className="text-lg font-bold text-blue-800">
                       {post.title}
                     </h4>
-                    <p className=" text-sm mt-1">
+                    <p className="text-sm mt-1">
                       Tags: {post.tags?.join(", ") || "None"}
                     </p>
-                    <p className=" text-xs mt-1">
+                    <p className="text-xs mt-1">
                       Posted on:{" "}
                       {new Date(post.createdAt).toLocaleDateString()}
                     </p>

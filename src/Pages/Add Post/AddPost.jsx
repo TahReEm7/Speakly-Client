@@ -28,14 +28,44 @@ const AddPost = () => {
 
   const [selectedTags, setSelectedTags] = useState([]);
   const [canPost, setCanPost] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [userBadge, setUserBadge] = useState("bronze");
 
-  // Check post limit
+  // ✅ Check badge + post count
   useEffect(() => {
-    if (user?.email) {
-      axiosSecure.get(`/posts/user/${user.email}`).then((res) => {
-        setCanPost(res.data.length < 5);
-      });
-    }
+    const checkPostLimit = async () => {
+      if (!user?.email) {
+        setCanPost(false);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        // 1. Fetch user profile
+        const userRes = await axiosSecure.get(`/users/${user.email}`);
+        const currentUser = userRes.data;
+        const badge = currentUser?.badge?.toLowerCase() || "bronze";
+        setUserBadge(badge);
+
+        // 2. Allow unlimited posts for gold users
+        if (badge === "gold") {
+          setCanPost(true);
+        } else {
+          // 3. For bronze users, limit to 5 posts
+          const postsRes = await axiosSecure.get(`/posts/user/${user.email}`);
+          const userPosts = postsRes.data || [];
+          setCanPost(userPosts.length < 5);
+        }
+      } catch (err) {
+        console.error("Error checking post limit:", err);
+        toast.error("Failed to verify user access.");
+        setCanPost(false);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkPostLimit();
   }, [user?.email, axiosSecure]);
 
   const onSubmit = async (data) => {
@@ -67,11 +97,11 @@ const AddPost = () => {
         setSelectedTags([]);
         navigate("/dashboard/my-posts");
       } else {
-        toast.error("Post creation failed");
+        toast.error("Post creation failed.");
       }
     } catch (error) {
-      toast.error("Something went wrong");
-      console.error(error);
+      console.error("Post creation error:", error);
+      toast.error("Something went wrong.");
     }
   };
 
@@ -79,9 +109,17 @@ const AddPost = () => {
     navigate("/membership");
   };
 
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <span className="loading loading-spinner text-blue-500 text-3xl"></span>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen py-12 px-4">
-      <div className="max-w-3xl mx-auto p-8">
+      <div className="max-w-3xl mx-auto bg-white/90 backdrop-blur-lg border border-blue-200 p-8 rounded-2xl shadow-xl">
         {canPost ? (
           <>
             <h2 className="text-3xl font-bold text-blue-700 mb-6">
@@ -90,9 +128,9 @@ const AddPost = () => {
 
             <form
               onSubmit={handleSubmit(onSubmit)}
-              className="space-y-6 bg-base-200 p-6 rounded-xl shadow-lg border border-blue-100"
+              className="space-y-6 bg-white p-6 rounded-xl shadow-lg border border-blue-100"
             >
-              {/* Author Details */}
+              {/* Author Info */}
               <div className="flex items-center gap-4">
                 <img
                   src={user?.photoURL}
@@ -100,16 +138,19 @@ const AddPost = () => {
                   className="w-16 h-16 rounded-full border-2 border-blue-400"
                 />
                 <div>
-                  <p className="text-lg font-semibold ">
+                  <p className="text-lg font-semibold text-gray-700">
                     {user?.displayName}
                   </p>
-                  <p className="text-sm ">{user?.email}</p>
+                  <p className="text-sm text-gray-500">{user?.email}</p>
+                  <span className="text-xs text-yellow-600 font-medium">
+                    Badge: {userBadge}
+                  </span>
                 </div>
               </div>
 
               {/* Title */}
               <div>
-                <label className="block font-semibold  mb-1">
+                <label className="block font-semibold text-gray-700 mb-1">
                   Post Title
                 </label>
                 <input
@@ -126,7 +167,7 @@ const AddPost = () => {
 
               {/* Description */}
               <div>
-                <label className="block font-semibold  mb-1">
+                <label className="block font-semibold text-gray-700 mb-1">
                   Post Description
                 </label>
                 <textarea
@@ -149,7 +190,7 @@ const AddPost = () => {
 
               {/* Tags */}
               <div>
-                <label className="block font-semibold  mb-1">
+                <label className="block font-semibold text-gray-700 mb-1">
                   Tags
                 </label>
                 <Select
@@ -173,12 +214,12 @@ const AddPost = () => {
           </>
         ) : (
           <div className="text-center py-10">
-            <h2 className="text-2xl font-semibold  mb-4">
+            <h2 className="text-2xl font-semibold text-gray-700 mb-4">
               Post Limit Reached
             </h2>
-            <p className=" mb-6 max-w-md mx-auto">
-              Normal users can only add up to <strong>5 posts</strong>. Upgrade
-              to a member to unlock unlimited posting.
+            <p className="text-gray-600 mb-6 max-w-md mx-auto">
+              Bronze users can only add up to <strong>5 posts</strong>. Upgrade
+              to Gold to post unlimited.
             </p>
             <button
               onClick={handleMembershipRedirect}
