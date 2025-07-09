@@ -1,67 +1,22 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { FaArrowUp, FaArrowDown } from "react-icons/fa";
-import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import { Link } from "react-router-dom";
+import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import GlobalLoader from "../Loader/Loader";
+import PostVotes from "../PostVotes/PostVotes";
 
-// Voting Component
-const PostVotes = ({ postId, initialUpvotes = 0, initialDownvotes = 0 }) => {
-  const [userVote, setUserVote] = useState(0);
-  const [upvotes, setUpvotes] = useState(initialUpvotes);
-  const [downvotes, setDownvotes] = useState(initialDownvotes);
-  const axiosSecure = useAxiosSecure();
-
-  const handleVote = async (vote) => {
-    if (userVote === vote) {
-      vote === 1 ? setUpvotes((u) => u - 1) : setDownvotes((d) => d - 1);
-      setUserVote(0);
-      await axiosSecure.post(`/posts/${postId}/vote`, { vote: 0 });
-    } else {
-      if (vote === 1) {
-        setUpvotes((u) => u + 1);
-        if (userVote === -1) setDownvotes((d) => d - 1);
-      } else {
-        setDownvotes((d) => d + 1);
-        if (userVote === 1) setUpvotes((u) => u - 1);
-      }
-      setUserVote(vote);
-      await axiosSecure.post(`/posts/${postId}/vote`, { vote });
-    }
-  };
-
-  return (
-    <div className="flex flex-col items-center w-10 text-gray-500">
-      <button
-        onClick={() => handleVote(1)}
-        className={`hover:text-green-600 ${userVote === 1 && "text-green-600"}`}
-      >
-        <FaArrowUp />
-      </button>
-      <span className="font-semibold">{upvotes - downvotes}</span>
-      <button
-        onClick={() => handleVote(-1)}
-        className={`hover:text-red-600 ${userVote === -1 && "text-red-600"}`}
-      >
-        <FaArrowDown />
-      </button>
-    </div>
-  );
-};
-
-const PostsList = ({selectedTag}) => {
-  console.log(selectedTag);
+const PostsList = ({ selectedTag }) => {
   const axiosSecure = useAxiosSecure();
   const [page, setPage] = useState(1);
   const [sortBy, setSortBy] = useState("newest"); // 'newest' | 'top'
   const limit = 5;
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["posts", page, selectedTag],
+    queryKey: ["posts", page, selectedTag, sortBy],
     queryFn: async () => {
-      const query = selectedTag
-        ? `?page=${page}&limit=${limit}&tag=${selectedTag}`
-        : `?page=${page}&limit=${limit}`;
+      let query = `?page=${page}&limit=${limit}`;
+      if (selectedTag) query += `&tag=${selectedTag}`;
+      if (sortBy) query += `&sort=${sortBy}`;
       const res = await axiosSecure.get(`/posts${query}`);
       return res.data;
     },
@@ -76,7 +31,7 @@ const PostsList = ({selectedTag}) => {
   const totalPages = Math.ceil(total / limit);
 
   return (
-    <div className="mx-auto my-5 space-y-6">
+    <div className="mx-auto my-5 space-y-6 max-w-4xl">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-bold">Latest Posts</h2>
 
@@ -84,7 +39,7 @@ const PostsList = ({selectedTag}) => {
           value={sortBy}
           onChange={(e) => {
             setSortBy(e.target.value);
-            setPage(1); 
+            setPage(1);
           }}
           className="select select-sm select-bordered"
         >
@@ -103,6 +58,7 @@ const PostsList = ({selectedTag}) => {
             postId={post._id}
             initialUpvotes={post.upvotes}
             initialDownvotes={post.downvotes}
+            initialComments={post.comments?.length || 0}
           />
           <div className="ml-4 flex-1">
             <h3 className="font-bold text-lg mb-1">{post.title}</h3>

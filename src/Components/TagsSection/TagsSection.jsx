@@ -1,7 +1,7 @@
 import React from "react";
 
 const TagsSection = ({ selectedTag, setSelectedTag }) => {
-  const tags = ["javascript", "react", "mongodb", "firebase", "auth"];
+  const tags = ["javascript", "react", "mongodb", "firebase", "auth", "nodejs", "express", "webdev", "css", "html", "frontend", "backend", "fullstack", "api", "graphql", "typescript", "redux", "vue", "angular"];
 
   return (
     <section className="max-w-7xl mx-auto px-4 py-6">

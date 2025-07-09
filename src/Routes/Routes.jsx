@@ -5,6 +5,7 @@ import Membership from "../Pages/Membership/Membership";
 import Login from "../Login/Login";
 import Registration from "../Login/Registration";
 import DashboardLayout from "../Layout/DashboardLayout";
+import PostDetails from "../Pages/PostDetails/PostDetails";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -19,8 +20,8 @@ const router = createBrowserRouter([
         element: <Membership />,
       },
       {
-        path : "posts/:postId",
-        element: <div>Post Details</div>,
+        path : "posts/:id",
+        element: <PostDetails />, 
       }
     ],
   },
