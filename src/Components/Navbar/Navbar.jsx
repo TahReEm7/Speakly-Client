@@ -6,6 +6,7 @@ import ThemeToggle from "../../Context/ThemeContext";
 import { AuthContext } from "../../Context/AuthContext";
 import { scroller } from "react-scroll";
 import useAxiosSecure from "../../Hooks/useAxiosSecure"; // Adjust path as needed
+import { LayoutDashboard } from "lucide-react";
 
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -125,12 +126,12 @@ const Navbar = () => {
                     />
                   </div>
                 </div>
-                <ul className="menu dropdown-content mt-3 z-[1] p-3 shadow bg-base-200 rounded-box w-52 space-y-1">
-                  <li className="text-center font-semibold text-sm">
-                    {user.displayName || user.email}
+                <ul className="menu dropdown-content mt-3 z-[1] p-3 shadow bg-base-200 rounded-box w-52 space-y-2">
+                  <li className="text-center font-semibold text-md text-blue-500">
+                   Hello, {user.displayName || user.email}
                   </li>
                   <li>
-                    <NavLink to="/dashboard">Dashboard</NavLink>
+                    <NavLink to="/dashboard" className="btn btn-ghost" ><LayoutDashboard></LayoutDashboard> Dashboard</NavLink>
                   </li>
                   <li>
                     <button

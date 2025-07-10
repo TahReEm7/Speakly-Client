@@ -7,14 +7,6 @@ import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import { useNavigate } from "react-router";
 import GlobalLoader from "../../Components/Loader/Loader";
 
-const tagsOptions = [
-  { value: "react", label: "React" },
-  { value: "javascript", label: "JavaScript" },
-  { value: "frontend", label: "Frontend" },
-  { value: "backend", label: "Backend" },
-  { value: "css", label: "CSS" },
-];
-
 const AddPost = () => {
   const { user } = useContext(AuthContext);
   const axiosSecure = useAxiosSecure();
@@ -28,11 +20,31 @@ const AddPost = () => {
   } = useForm();
 
   const [selectedTags, setSelectedTags] = useState([]);
+  const [tagsOptions, setTagsOptions] = useState([]);
   const [canPost, setCanPost] = useState(false);
   const [loading, setLoading] = useState(true);
   const [userBadge, setUserBadge] = useState("bronze");
 
-  // ✅ Check badge + post count
+  // Fetch tags dynamically from API
+  useEffect(() => {
+    const fetchTags = async () => {
+      try {
+        const res = await axiosSecure.get("/tags");
+        // Assuming res.data is an array of tag strings: ["react", "firebase", ...]
+        const options = res.data.map((tag) => ({
+          value: tag,
+          label: tag.charAt(0).toUpperCase() + tag.slice(1),
+        }));
+        setTagsOptions(options);
+      } catch (err) {
+        console.error("Failed to fetch tags", err);
+        setTagsOptions([]);
+      }
+    };
+    fetchTags();
+  }, [axiosSecure]);
+
+  // Check post limit & badge
   useEffect(() => {
     const checkPostLimit = async () => {
       if (!user?.email) {
@@ -42,17 +54,14 @@ const AddPost = () => {
       }
 
       try {
-        // 1. Fetch user profile
         const userRes = await axiosSecure.get(`/users/${user.email}`);
         const currentUser = userRes.data;
         const badge = currentUser?.badge?.toLowerCase() || "bronze";
         setUserBadge(badge);
 
-        // 2. Allow unlimited posts for gold users
         if (badge === "gold") {
           setCanPost(true);
         } else {
-          // 3. For bronze users, limit to 5 posts
           const postsRes = await axiosSecure.get(`/posts/user/${user.email}`);
           const userPosts = postsRes.data || [];
           setCanPost(userPosts.length < 5);
@@ -111,17 +120,40 @@ const AddPost = () => {
   };
 
   if (loading) {
-    return <GlobalLoader></GlobalLoader>
+    return <GlobalLoader />;
   }
 
+  // Custom styles to change background of react-select input to bg-base-100 color
+ const customSelectStyles = {
+  control: (provided) => ({
+    ...provided,
+    backgroundColor: "var(--tw-bg-base-100, #f5f5f4)", // bg-base-100 fallback
+    borderColor: "#93c5fd",
+    boxShadow: "none",
+    "&:hover": {
+      borderColor: "#60a5fa",
+    },
+  }),
+  menu: (provided) => ({
+    ...provided,
+    backgroundColor: "var(--tw-bg-base-100, #f5f5f4)", // dropdown bg-base-100
+    zIndex: 9999,
+  }),
+  option: (provided, state) => ({
+    ...provided,
+    backgroundColor: state.isFocused
+      ? "#bfdbfe" // Tailwind bg-blue-200 on hover/focus
+      : "var(--tw-bg-base-100, #f5f5f4)", // base bg color normally
+    color: state.isSelected ? "white" : "black",
+    cursor: "pointer",
+  }),
+};
   return (
     <div className="min-h-screen py-12 px-4">
-      <div className="max-w-3xl mx-auto p-8 ">
+      <div className="max-w-3xl mx-auto p-8">
         {canPost ? (
           <>
-            <h2 className="text-3xl font-bold text-blue-700 mb-6">
-              Add New Post
-            </h2>
+            <h2 className="text-3xl font-bold text-blue-700 mb-6">Add New Post</h2>
 
             <form
               onSubmit={handleSubmit(onSubmit)}
@@ -135,10 +167,8 @@ const AddPost = () => {
                   className="w-16 h-16 rounded-full border-2 border-blue-400"
                 />
                 <div>
-                  <p className="text-lg font-semibold ">
-                    {user?.displayName}
-                  </p>
-                  <p className="text-sm ">{user?.email}</p>
+                  <p className="text-lg font-semibold">{user?.displayName}</p>
+                  <p className="text-sm">{user?.email}</p>
                   <span className="text-xs text-yellow-600 font-medium">
                     Badge: {userBadge}
                   </span>
@@ -147,26 +177,20 @@ const AddPost = () => {
 
               {/* Title */}
               <div>
-                <label className="block font-semibold  mb-1">
-                  Post Title
-                </label>
+                <label className="block font-semibold mb-1">Post Title</label>
                 <input
                   type="text"
                   {...register("title", { required: "Title is required" })}
                   className="w-full p-3 border border-blue-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300"
                 />
                 {errors.title && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {errors.title.message}
-                  </p>
+                  <p className="text-red-500 text-sm mt-1">{errors.title.message}</p>
                 )}
               </div>
 
               {/* Description */}
               <div>
-                <label className="block font-semibold  mb-1">
-                  Post Description
-                </label>
+                <label className="block font-semibold mb-1">Post Description</label>
                 <textarea
                   rows="4"
                   {...register("contentSnippet", {
@@ -177,7 +201,7 @@ const AddPost = () => {
                     },
                   })}
                   className="w-full p-3 border border-blue-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300"
-                ></textarea>
+                />
                 {errors.contentSnippet && (
                   <p className="text-red-500 text-sm mt-1">
                     {errors.contentSnippet.message}
@@ -187,9 +211,7 @@ const AddPost = () => {
 
               {/* Tags */}
               <div>
-                <label className="block font-semibold  mb-1">
-                  Tags
-                </label>
+                <label className="block font-semibold mb-1">Tags</label>
                 <Select
                   options={tagsOptions}
                   isMulti
@@ -197,6 +219,7 @@ const AddPost = () => {
                   onChange={setSelectedTags}
                   placeholder="Select tags..."
                   classNamePrefix="react-select"
+                  styles={customSelectStyles}
                 />
               </div>
 
@@ -211,12 +234,10 @@ const AddPost = () => {
           </>
         ) : (
           <div className="text-center py-10">
-            <h2 className="text-2xl font-semibold  mb-4">
-              Post Limit Reached
-            </h2>
-            <p className=" mb-6 max-w-md mx-auto">
-              Bronze users can only add up to <strong>5 posts</strong>. Upgrade
-              to Gold to post unlimited.
+            <h2 className="text-2xl font-semibold mb-4">Post Limit Reached</h2>
+            <p className="mb-6 max-w-md mx-auto">
+              Bronze users can only add up to <strong>5 posts</strong>. Upgrade to
+              Gold to post unlimited.
             </p>
             <button
               onClick={handleMembershipRedirect}

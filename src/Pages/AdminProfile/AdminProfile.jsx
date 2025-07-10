@@ -21,7 +21,9 @@ const AdminProfile = () => {
 
   // Fetch tags
   const fetchTags = () => {
-    axiosSecure.get("/tags").then((res) => setTags(res.data || []));
+    axiosSecure.get("/tags").then((res) => {
+      setTags(res.data || []);
+    });
   };
 
   useEffect(() => {
@@ -33,11 +35,14 @@ const AdminProfile = () => {
     if (!tag.trim()) return;
 
     try {
+      // Assuming backend expects { name: "tagName" }
       const res = await axiosSecure.post("/tags", { name: tag.trim() });
-      if (res.data.insertedId) {
+      if (res.data.insertedId || res.status === 200) { // Adjust condition based on your API response
         toast.success("Tag added");
         setTag("");
         fetchTags();
+      } else {
+        toast.error("Failed to add tag");
       }
     } catch (err) {
       toast.error("Failed to add tag");
@@ -110,7 +115,12 @@ const AdminProfile = () => {
           />
           <button
             type="submit"
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            disabled={!tag.trim()}
+            className={`px-4 py-2 rounded ${
+              tag.trim()
+                ? "bg-blue-600 text-white hover:bg-blue-700"
+                : "bg-gray-300 cursor-not-allowed"
+            }`}
           >
             Add Tag
           </button>
@@ -119,16 +129,20 @@ const AdminProfile = () => {
         {/* Tag List */}
         <div className="mt-4">
           <h5 className="font-semibold text-gray-600 mb-2">Current Tags:</h5>
-          <div className="flex flex-wrap gap-2">
-            {tags.map((t) => (
-              <span
-                key={t._id}
-                className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm"
-              >
-                {t.name}
-              </span>
-            ))}
-          </div>
+          {tags.length === 0 ? (
+            <p className="text-gray-400">No tags available</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {tags.map((tagString, idx) => (
+                <span
+                  key={idx}
+                  className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm"
+                >
+                  {tagString}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

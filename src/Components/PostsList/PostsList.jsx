@@ -5,18 +5,19 @@ import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import GlobalLoader from "../Loader/Loader";
 import PostVotes from "../PostVotes/PostVotes";
 
-const PostsList = ({ selectedTag }) => {
+const PostsList = ({ selectedTag, searchText }) => {
   const axiosSecure = useAxiosSecure();
   const [page, setPage] = useState(1);
-  const [sortBy, setSortBy] = useState("newest"); // 'newest' | 'top'
+  const [sortBy, setSortBy] = useState("newest");
   const limit = 5;
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["posts", page, selectedTag, sortBy],
+    queryKey: ["posts", page, selectedTag, sortBy, searchText],
     queryFn: async () => {
       let query = `?page=${page}&limit=${limit}`;
       if (selectedTag) query += `&tag=${selectedTag}`;
       if (sortBy) query += `&sort=${sortBy}`;
+      if (searchText) query += `&search=${encodeURIComponent(searchText)}`;
       const res = await axiosSecure.get(`/posts${query}`);
       return res.data;
     },
@@ -81,7 +82,6 @@ const PostsList = ({ selectedTag }) => {
         </Link>
       ))}
 
-      {/* Pagination Controls */}
       <div className="flex justify-center gap-2 mt-6">
         <button
           className="btn btn-sm btn-outline"
@@ -93,9 +93,7 @@ const PostsList = ({ selectedTag }) => {
         {[...Array(totalPages).keys()].map((p) => (
           <button
             key={p}
-            className={`btn btn-sm ${
-              p + 1 === page ? "btn-primary" : "btn-outline"
-            }`}
+            className={`btn btn-sm ${p + 1 === page ? "btn-primary" : "btn-outline"}`}
             onClick={() => setPage(p + 1)}
           >
             {p + 1}

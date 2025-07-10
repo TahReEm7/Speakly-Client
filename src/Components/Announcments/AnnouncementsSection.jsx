@@ -3,7 +3,6 @@ import { Megaphone } from "lucide-react";
 import { Element } from "react-scroll";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 
-
 const AnnouncementsSection = () => {
   const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,6 +12,7 @@ const AnnouncementsSection = () => {
     const fetchAnnouncements = async () => {
       try {
         const res = await axiosSecure.get("/announcements");
+        console.log("Fetched announcements:", res.data);
         setAnnouncements(res.data || []);
       } catch (err) {
         console.error("Failed to load announcements:", err);
@@ -42,9 +42,18 @@ const AnnouncementsSection = () => {
       ) : (
         <ul className="space-y-2">
           {announcements.map((a) => (
-            <li key={a._id || a.id} className="text-sm text-yellow-900">
-              <span className="font-medium">{a.date}:</span> {a.message}
-            </li>
+            <div
+              key={a._id || a.id}
+              className="text-sm text-yellow-900 flex flex-col gap-1 border-b-1 border-yellow-900 pb-2"
+            >
+              <div>
+                <span className="font-medium">Date:</span>{" "}
+                {new Date(a.createdAt).toISOString().split("T")[0]}
+              </div>
+              <div>
+                <span className="font-medium">{a.title}:</span> {a.description}
+              </div>
+            </div>
           ))}
         </ul>
       )}

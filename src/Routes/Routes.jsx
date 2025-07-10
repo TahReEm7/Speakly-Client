@@ -13,7 +13,11 @@ import Profile from "../Pages/Profile/Profile";
 import AddPost from "../Pages/Add Post/AddPost";
 import MyPost from "../Pages/My Post/MyPost";
 import CommentPage from "../Components/CommentPage/CommentPage";
-import ManageAdmin from "../Components/MakeAdmin/MakeAdmin";
+import ManageAdmin from "../Pages/MakeAdmin/MakeAdmin";
+
+import MakeAnnouncement from "../Pages/MakeAnnouncement/MakeAnnouncement";
+import ManageActivities from "../Pages/ManageActivities/ManageActivities";
+import AdminRoute from "./AdminRoute";
 import AdminProfile from "../Pages/AdminProfile/AdminProfile";
 
 const router = createBrowserRouter([
@@ -73,12 +77,20 @@ const router = createBrowserRouter([
     Component: CommentPage,
   },
   {
-    path: "/dashboard/make-admin",
+    path: "/dashboard/manage-users",
     element: <PrivateRoute><ManageAdmin /></PrivateRoute>,
   },
    {
     path: "/dashboard/admin-profile",
     element: <AdminProfile />,
+  },
+    {
+    path: "/dashboard/make-announcement",
+    element: <MakeAnnouncement />,
+  },
+  {
+    path: "/dashboard/manage-activities",
+    element: <ManageActivities />,
   },
     ],
   },

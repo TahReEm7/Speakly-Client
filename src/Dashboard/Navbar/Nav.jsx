@@ -20,7 +20,6 @@ import useUserRoleByEmail from "../../Hooks/useUserRoleByEmail";
 const Nav = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { role, loading } = useUserRoleByEmail();
-console.log("Role:", role, "Loading:", loading);
   const navItemClass = ({ isActive }) =>
     isActive
       ? "flex items-center gap-2 p-3 bg-blue-100 text-blue-700 font-semibold rounded"
@@ -59,9 +58,9 @@ console.log("Role:", role, "Loading:", loading);
       <NavLink to="/dashboard/make-announcement" className={navItemClass} onClick={closeDrawer}>
         <FaBullhorn /> Make Announcement
       </NavLink>
-       <NavLink to="/dashboard/make-admin" className={navItemClass} onClick={closeDrawer}>
+       {/* <NavLink to="/dashboard/make-admin" className={navItemClass} onClick={closeDrawer}>
         <FaUserShield  /> Make Admin
-      </NavLink>
+      </NavLink> */}
     </>
   );
 
