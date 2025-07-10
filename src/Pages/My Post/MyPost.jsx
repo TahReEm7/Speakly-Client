@@ -4,6 +4,7 @@ import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import GlobalLoader from "../../Components/Loader/Loader";
+import Swal from "sweetalert2";
 
 const MyPost = () => {
   const { user } = useContext(AuthContext);
@@ -25,24 +26,32 @@ const MyPost = () => {
       });
   }, [user?.email, axiosSecure]);
 
-  const handleDelete = async (id) => {
-    const confirm = window.confirm(
-      "Are you sure you want to delete this post?"
-    );
-    if (!confirm) return;
+const handleDelete = async (id) => {
+  const result = await Swal.fire({
+    title: "Are you sure?",
+    text: "You won’t be able to revert this!",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#d33",
+    cancelButtonColor: "#3085d6",
+    confirmButtonText: "Yes, delete it!",
+    cancelButtonText: "Cancel",
+  });
 
+  if (result.isConfirmed) {
     try {
       const res = await axiosSecure.delete(`/posts/${id}`);
       if (res.data.deletedCount === 1) {
-        toast.success("Post deleted");
+        Swal.fire("Deleted!", "Your post has been deleted.", "success");
         setMyPosts(myPosts.filter((post) => post._id !== id));
       } else {
-        toast.error("Failed to delete post");
+        Swal.fire("Error", "Failed to delete post.", "error");
       }
     } catch (err) {
-      toast.error("Error deleting post");
+      Swal.fire("Error", "Error deleting post.", "error");
     }
-  };
+  }
+};
 
   if (loading) return <GlobalLoader></GlobalLoader>;
 

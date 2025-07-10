@@ -414,7 +414,7 @@ const PostDetails = () => {
         <title>{post.title} || Speakly</title>
     </Helmet>
       {/* Toast container */}
-      <Toaster position="top-right" />
+      <Toaster position="top-center" />
 
       {/* Back Button */}
       <button

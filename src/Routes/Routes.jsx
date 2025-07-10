@@ -13,6 +13,8 @@ import Profile from "../Pages/Profile/Profile";
 import AddPost from "../Pages/Add Post/AddPost";
 import MyPost from "../Pages/My Post/MyPost";
 import CommentPage from "../Components/CommentPage/CommentPage";
+import ManageAdmin from "../Components/MakeAdmin/MakeAdmin";
+import AdminProfile from "../Pages/AdminProfile/AdminProfile";
 
 const router = createBrowserRouter([
   {
@@ -69,7 +71,15 @@ const router = createBrowserRouter([
   {
     path: "/dashboard/comment/:postId",
     Component: CommentPage,
-  }
+  },
+  {
+    path: "/dashboard/make-admin",
+    element: <PrivateRoute><ManageAdmin /></PrivateRoute>,
+  },
+   {
+    path: "/dashboard/admin-profile",
+    element: <AdminProfile />,
+  },
     ],
   },
   {

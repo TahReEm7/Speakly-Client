@@ -19,7 +19,6 @@ const CommentPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [reportStates, setReportStates] = useState({});
 
-  // Fetch comments with query
   const {
     data,
     isLoading,
@@ -28,12 +27,10 @@ const CommentPage = () => {
     queryKey: ["comments", postId],
     queryFn: async () => {
       const res = await axiosSecure.get(`/posts/${postId}/comments`);
-      // Use optional chaining and default empty array fallback
       return res.data?.comments || [];
     },
   });
 
-  // Defensive fallback to an array
   const comments = Array.isArray(data) ? data : [];
 
   const handleFeedbackChange = (commentId, value) => {
@@ -49,13 +46,13 @@ const CommentPage = () => {
       const res = await axiosSecure.patch(`/comments/report/${commentId}`, {
         feedback,
       });
-      if (res.data.modifiedCount > 0) {
+      if (res.data?.modifiedCount > 0) {
         toast.success("Comment reported.");
         setReportStates((prev) => ({
           ...prev,
           [commentId]: { ...prev[commentId], reported: true },
         }));
-        refetch();
+        refetch(); // ✅ Refresh after report
       }
     } catch (err) {
       toast.error("Failed to report.");
@@ -156,10 +153,7 @@ const CommentPage = () => {
               })
             ) : (
               <tr>
-                <td
-                  colSpan={4}
-                  className="text-center py-6 text-gray-500 italic"
-                >
+                <td colSpan={4} className="text-center py-6 text-gray-500 italic">
                   No comments found.
                 </td>
               </tr>

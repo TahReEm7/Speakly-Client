@@ -5,6 +5,7 @@ import TagsSection from '../../Components/TagsSection/TagsSection';
 import AnnouncementsSection from '../../Components/Announcments/AnnouncementsSection';
 import PostsList from '../../Components/PostsList/PostsList';
 import { Toaster } from 'react-hot-toast';
+import MakeAdmin from '../../Components/MakeAdmin/MakeAdmin';
 
 const Home = () => {
   const [selectedTag, setSelectedTag] = useState("");
@@ -14,9 +15,8 @@ const Home = () => {
       <Helmet>
         <title>Home || Speakly</title>
       </Helmet>
-
       {/* Announcements and Banner */}
-     <Toaster position="top-right" />
+  <Toaster position="top-center" reverseOrder={false} />
       <BannerSection />
      <AnnouncementsSection />
 

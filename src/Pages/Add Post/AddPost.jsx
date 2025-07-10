@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { AuthContext } from "../../Context/AuthContext";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import { useNavigate } from "react-router";
+import GlobalLoader from "../../Components/Loader/Loader";
 
 const tagsOptions = [
   { value: "react", label: "React" },
@@ -110,16 +111,12 @@ const AddPost = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <span className="loading loading-spinner text-blue-500 text-3xl"></span>
-      </div>
-    );
+    return <GlobalLoader></GlobalLoader>
   }
 
   return (
     <div className="min-h-screen py-12 px-4">
-      <div className="max-w-3xl mx-auto bg-white/90 backdrop-blur-lg border border-blue-200 p-8 rounded-2xl shadow-xl">
+      <div className="max-w-3xl mx-auto p-8 ">
         {canPost ? (
           <>
             <h2 className="text-3xl font-bold text-blue-700 mb-6">
@@ -128,7 +125,7 @@ const AddPost = () => {
 
             <form
               onSubmit={handleSubmit(onSubmit)}
-              className="space-y-6 bg-white p-6 rounded-xl shadow-lg border border-blue-100"
+              className="space-y-6 bg-base-200 p-6 rounded-xl shadow-lg border border-blue-100"
             >
               {/* Author Info */}
               <div className="flex items-center gap-4">
@@ -138,10 +135,10 @@ const AddPost = () => {
                   className="w-16 h-16 rounded-full border-2 border-blue-400"
                 />
                 <div>
-                  <p className="text-lg font-semibold text-gray-700">
+                  <p className="text-lg font-semibold ">
                     {user?.displayName}
                   </p>
-                  <p className="text-sm text-gray-500">{user?.email}</p>
+                  <p className="text-sm ">{user?.email}</p>
                   <span className="text-xs text-yellow-600 font-medium">
                     Badge: {userBadge}
                   </span>
@@ -150,7 +147,7 @@ const AddPost = () => {
 
               {/* Title */}
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold  mb-1">
                   Post Title
                 </label>
                 <input
@@ -167,7 +164,7 @@ const AddPost = () => {
 
               {/* Description */}
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold  mb-1">
                   Post Description
                 </label>
                 <textarea
@@ -190,7 +187,7 @@ const AddPost = () => {
 
               {/* Tags */}
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold  mb-1">
                   Tags
                 </label>
                 <Select
@@ -214,10 +211,10 @@ const AddPost = () => {
           </>
         ) : (
           <div className="text-center py-10">
-            <h2 className="text-2xl font-semibold text-gray-700 mb-4">
+            <h2 className="text-2xl font-semibold  mb-4">
               Post Limit Reached
             </h2>
-            <p className="text-gray-600 mb-6 max-w-md mx-auto">
+            <p className=" mb-6 max-w-md mx-auto">
               Bronze users can only add up to <strong>5 posts</strong>. Upgrade
               to Gold to post unlimited.
             </p>
