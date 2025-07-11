@@ -30,7 +30,7 @@ const Nav = () => {
   const CommonLinks = (
     <>
       <NavLink to="/" className={navItemClass} onClick={closeDrawer}>
-        <FaHome /> Home
+        <FaHome />Go Home
       </NavLink>
       <NavLink to="/dashboard/profile" className={navItemClass} onClick={closeDrawer}>
         <FaUser /> My Profile

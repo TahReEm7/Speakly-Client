@@ -3,6 +3,7 @@ import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recha
 import toast from "react-hot-toast";
 import { AuthContext } from "../../Context/AuthContext";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
+import { Helmet } from "react-helmet";
 
 const COLORS = ["#8884d8", "#82ca9d", "#ffc658"];
 
@@ -57,19 +58,22 @@ const AdminProfile = () => {
 
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-8">
+          <Helmet>
+        Admin Profile|| Speakly
+      </Helmet>
       <h2 className="text-3xl font-bold text-blue-700 text-center">Admin Profile</h2>
 
       <div className="flex flex-col md:flex-row gap-6 items-center md:items-start">
         {/* Profile Info */}
-        <div className="bg-white p-6 shadow rounded w-full md:w-1/3 text-center">
+        <div className="bg-base-200 p-6 shadow rounded w-full md:w-1/3 text-center">
           <img
             src={user?.photoURL || "https://i.ibb.co/0j1Z3sJ/default-user.png"}
             alt="Admin"
             className="w-28 h-28 rounded-full mx-auto mb-4 object-cover"
           />
-          <h3 className="text-xl font-semibold text-gray-700">{user?.displayName}</h3>
-          <p className="text-sm text-gray-500">{user?.email}</p>
-          <div className="mt-4 space-y-2 text-sm text-gray-700">
+          <h3 className="text-xl font-semibold 700">{user?.displayName}</h3>
+          <p className="text-sm 500">{user?.email}</p>
+          <div className="mt-4 space-y-2 text-sm 700">
             <p>Total Posts: {stats.posts}</p>
             <p>Total Comments: {stats.comments}</p>
             <p>Total Users: {stats.users}</p>
@@ -77,8 +81,8 @@ const AdminProfile = () => {
         </div>
 
         {/* Pie Chart */}
-        <div className="w-full md:w-2/3 bg-white p-6 rounded shadow">
-          <h4 className="text-lg font-semibold text-gray-700 mb-4">Site Overview</h4>
+        <div className="w-full md:w-2/3 bg-base-200 p-6 rounded shadow">
+          <h4 className="text-lg font-semibold 700 mb-4">Site Overview</h4>
           <ResponsiveContainer width="100%" height={250}>
             <PieChart>
               <Pie
@@ -103,8 +107,8 @@ const AdminProfile = () => {
       </div>
 
       {/* Tag Adding Form */}
-      <div className="bg-white p-6 shadow rounded">
-        <h4 className="text-lg font-semibold text-gray-700 mb-4">Add New Tag</h4>
+      <div className="bg-base-200 p-6 shadow rounded">
+        <h4 className="text-lg font-semibold 700 mb-4">Add New Tag</h4>
         <form onSubmit={handleAddTag} className="flex gap-4 items-center">
           <input
             type="text"
@@ -128,9 +132,9 @@ const AdminProfile = () => {
 
         {/* Tag List */}
         <div className="mt-4">
-          <h5 className="font-semibold text-gray-600 mb-2">Current Tags:</h5>
+          <h5 className="font-semibold 600 mb-2">Current Tags:</h5>
           {tags.length === 0 ? (
-            <p className="text-gray-400">No tags available</p>
+            <p className="400">No tags available</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {tags.map((tagString, idx) => (

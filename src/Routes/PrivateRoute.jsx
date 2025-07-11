@@ -1,7 +1,7 @@
 import React, { use } from 'react';
 import { Navigate, useLocation } from 'react-router';
-import GlobalLoader from '../Components/Loader/Loader';
 import { AuthContext } from '../Context/AuthContext';
+import GlobalLoader from '../Components/Loader/Loader';
 
 
 
@@ -15,7 +15,7 @@ const PrivateRoute = ({ children }) => {
     }
 
     if(!user) {
-        return <Navigate to="/login" state={{ from: location }} replace />;
+        return  <Navigate to="/login" state={{ from: location }} replace />;;
     }
 
     return children;

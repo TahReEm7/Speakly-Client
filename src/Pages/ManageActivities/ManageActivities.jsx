@@ -40,11 +40,11 @@ const ManageActivities = () => {
       </h2>
 
       {reports.length === 0 ? (
-        <p className="text-center text-gray-500 italic">
+        <p className="text-center 500 italic">
           No reported comments to review.
         </p>
       ) : (
-        <div className="overflow-x-auto bg-white rounded shadow">
+        <div className="overflow-x-auto bg-base-200 rounded shadow">
           <table className="min-w-full table-auto text-sm">
             <thead className="bg-blue-100 text-blue-700">
               <tr>
@@ -71,7 +71,7 @@ const ManageActivities = () => {
                     </button>
                     <button
                       onClick={() => handleDismiss(r._id)}
-                      className="bg-gray-300 text-gray-800 px-3 py-1 rounded hover:bg-gray-400"
+                      className="bg-gray-300 800 px-3 py-1 rounded hover:bg-gray-400"
                     >
                       Dismiss
                     </button>

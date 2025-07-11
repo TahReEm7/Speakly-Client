@@ -140,9 +140,12 @@ const PostDetails = () => {
     }
 
     try {
-      const res = await axiosSecure.patch(`/posts/${id}/comments/${commentId}`, {
-        comment: editedText,
-      });
+      const res = await axiosSecure.patch(
+        `/posts/${id}/comments/${commentId}`,
+        {
+          comment: editedText,
+        }
+      );
       if (res.data?.modifiedCount === 1) {
         const updateComments = (commentsList) =>
           commentsList.map((c) => {
@@ -177,7 +180,9 @@ const PostDetails = () => {
 
       if (!result.isConfirmed) return;
 
-      const res = await axiosSecure.delete(`/posts/${id}/comments/${commentId}`);
+      const res = await axiosSecure.delete(
+        `/posts/${id}/comments/${commentId}`
+      );
       if (res.data?.modifiedCount === 1) {
         // Remove comment recursively
         const removeCommentById = (commentsList) =>
@@ -230,7 +235,8 @@ const PostDetails = () => {
                 : [res.data.comment];
               return { ...c, replies: newReplies };
             }
-            if (c.replies?.length) return { ...c, replies: addReplyById(c.replies) };
+            if (c.replies?.length)
+              return { ...c, replies: addReplyById(c.replies) };
             return c;
           });
 
@@ -254,20 +260,34 @@ const PostDetails = () => {
   };
 
   // Recursive component to render comments and their replies
-  const Comment = ({ comment }) => {
+  const Comment = ({ comment, depth = 0 }) => {
     const isEditing = editingCommentId === comment._id;
+    const isReply = depth > 0;
 
-    // Show 2 replies by default, else all
     const repliesToShow = showAllReplies[comment._id]
-      ? (comment.replies || [])
+      ? comment.replies || []
       : (comment.replies || []).slice(0, 2);
 
     return (
-      <div className="mb-4 p-3 bg-base-100 rounded-lg shadow-sm">
+      <div
+        className={`mb-4 p-3 rounded-lg shadow-sm transition-all duration-200 ${
+          isReply
+            ? "bg-gray-100 ml-6 border-l-4 border-blue-200"
+            : "bg-base-100"
+        }`}
+      >
         <div className="flex justify-between items-start">
           <div className="w-full">
-            <div className="font-semibold">{comment.userName || "Anonymous"}</div>
+            {/* User Name */}
+            <div
+              className={`font-semibold ${
+                isReply ? "text-sm text-blue-700" : "text-base"
+              }`}
+            >
+              {comment.userName || "Anonymous"}
+            </div>
 
+            {/* Comment content or edit textarea */}
             {isEditing ? (
               <>
                 <textarea
@@ -295,10 +315,13 @@ const PostDetails = () => {
                 </div>
               </>
             ) : (
-              <div className="text-sm text-gray-600 mt-1 whitespace-pre-wrap">{comment.comment}</div>
+              <div className="text-sm mt-1 whitespace-pre-wrap">
+                {comment.comment}
+              </div>
             )}
 
-            <div className="text-xs text-gray-400 mt-1">
+            {/* Created Time */}
+            <div className="text-xs mt-1 text-gray-500">
               {new Date(comment.createdAt).toLocaleString()}
             </div>
 
@@ -351,29 +374,32 @@ const PostDetails = () => {
             )}
 
             {/* Replies */}
-            <div className="ml-6 mt-4 border-l border-gray-300 pl-4">
-              {repliesToShow.map((reply) => (
-                <Comment key={reply._id} comment={reply} />
-              ))}
+            {comment.replies?.length > 0 && (
+              <div className="mt-4">
+                {repliesToShow.map((reply) => (
+                  <Comment key={reply._id} comment={reply} depth={depth + 1} />
+                ))}
 
-              {comment.replies?.length > 2 && !showAllReplies[comment._id] && (
-                <button
-                  onClick={() => toggleShowReplies(comment._id)}
-                  className="btn btn-link btn-xs mt-2"
-                >
-                  Show all {comment.replies.length} replies
-                </button>
-              )}
+                {comment.replies?.length > 2 &&
+                  !showAllReplies[comment._id] && (
+                    <button
+                      onClick={() => toggleShowReplies(comment._id)}
+                      className="btn btn-link btn-xs mt-2"
+                    >
+                      Show all {comment.replies.length} replies
+                    </button>
+                  )}
 
-              {comment.replies?.length > 2 && showAllReplies[comment._id] && (
-                <button
-                  onClick={() => toggleShowReplies(comment._id)}
-                  className="btn btn-link btn-xs mt-2"
-                >
-                  Hide replies
-                </button>
-              )}
-            </div>
+                {comment.replies?.length > 2 && showAllReplies[comment._id] && (
+                  <button
+                    onClick={() => toggleShowReplies(comment._id)}
+                    className="btn btn-link btn-xs mt-2"
+                  >
+                    Hide replies
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Edit/Delete buttons */}
@@ -403,16 +429,13 @@ const PostDetails = () => {
 
   if (loading) return <GlobalLoader />;
   if (!post)
-    return (
-      <div className="text-center mt-10 text-red-500">Post not found</div>
-    );
+    return <div className="text-center mt-10 text-red-500">Post not found</div>;
 
   return (
-  
     <div className="max-w-2xl mx-auto bg-base-300 shadow-md rounded-xl p-6 mt-8">
-          <Helmet>
+      <Helmet>
         <title>{post.title} || Speakly</title>
-    </Helmet>
+      </Helmet>
       {/* Toast container */}
       <Toaster position="top-center" />
 
@@ -433,7 +456,7 @@ const PostDetails = () => {
         />
         <div className="ml-3">
           <h4 className="text-lg font-semibold">{post.author?.name}</h4>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm 500">
             {new Date(post.createdAt).toLocaleString()}
           </p>
         </div>
@@ -441,7 +464,7 @@ const PostDetails = () => {
 
       {/* Title & Content */}
       <h2 className="text-2xl font-bold mb-3">{post.title}</h2>
-      <p className="text-gray-700 mb-4 whitespace-pre-wrap">{post.contentSnippet}</p>
+      <p className="700 mb-4 whitespace-pre-wrap">{post.contentSnippet}</p>
 
       {/* Tags */}
       <div className="flex flex-wrap gap-2 mb-4">
@@ -460,7 +483,7 @@ const PostDetails = () => {
         <button
           onClick={() => handleVote("up")}
           className={`flex items-center gap-2 text-xl transition ${
-            userVote === "up" ? "text-blue-600" : "text-gray-600"
+            userVote === "up" ? "text-blue-600" : "600"
           }`}
         >
           <FaArrowUp />
@@ -469,7 +492,7 @@ const PostDetails = () => {
         <button
           onClick={() => handleVote("down")}
           className={`flex items-center gap-2 text-xl transition ${
-            userVote === "down" ? "text-red-500" : "text-gray-600"
+            userVote === "down" ? "text-red-500" : "600"
           }`}
         >
           <FaArrowDown />
@@ -477,7 +500,7 @@ const PostDetails = () => {
         </button>
         <button
           onClick={handleShare}
-          className="flex items-center gap-2 text-xl text-gray-600 hover:text-gray-900 transition"
+          className="flex items-center gap-2 text-xl 600 hover:900 transition"
         >
           <FaShareAlt />
           <span>Share</span>
@@ -507,7 +530,7 @@ const PostDetails = () => {
             </button>
           </form>
         ) : (
-          <div className="text-gray-600 mb-6">
+          <div className="600 mb-6">
             Please{" "}
             <button
               onClick={() => navigate("/login")}
@@ -519,12 +542,10 @@ const PostDetails = () => {
           </div>
         )}
 
-        {comments.length === 0 && (
-          <p className="text-gray-500">No comments yet.</p>
-        )}
+        {comments.length === 0 && <p className="500">No comments yet.</p>}
 
         {comments.map((c) => (
-          <Comment key={c._id} comment={c} />
+          <Comment key={c._id} comment={c} depth={0} />
         ))}
       </div>
     </div>

@@ -117,12 +117,12 @@ const Profile = () => {
               </span>
             </p>
 
-            <p className="text-gray-600 text-sm mt-1">
+            <p className="600 text-sm mt-1">
               <strong className="text-blue-500">Member Since:</strong>{" "}
               {user?.metadata?.creationTime}
             </p>
 
-            <p className="text-gray-600 text-sm mt-1">
+            <p className="600 text-sm mt-1">
               <strong className="text-blue-500">Last Active:</strong>{" "}
               {user?.metadata?.lastSignInTime}
             </p>

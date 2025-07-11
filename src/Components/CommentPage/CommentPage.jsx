@@ -79,8 +79,8 @@ const CommentPage = () => {
       </h2>
 
       <div className="overflow-x-auto">
-        <table className="min-w-full bg-white rounded-xl shadow border border-blue-100">
-          <thead className="bg-blue-100 text-gray-700">
+        <table className="min-w-full bg-base-200 rounded-xl shadow border border-blue-100">
+          <thead className="bg-blue-100 700">
             <tr>
               <th className="py-3 px-4 text-left">User</th>
               <th className="py-3 px-4 text-left">Comment</th>
@@ -153,7 +153,7 @@ const CommentPage = () => {
               })
             ) : (
               <tr>
-                <td colSpan={4} className="text-center py-6 text-gray-500 italic">
+                <td colSpan={4} className="text-center py-6 500 italic">
                   No comments found.
                 </td>
               </tr>
@@ -168,11 +168,11 @@ const CommentPage = () => {
         onClose={() => setIsModalOpen(false)}
         className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
       >
-        <Dialog.Panel className="bg-white max-w-md w-full p-6 rounded-lg shadow-xl">
-          <Dialog.Title className="text-lg font-bold text-gray-700 mb-4">
+        <Dialog.Panel className="bg-base-200 max-w-md w-full p-6 rounded-lg shadow-xl">
+          <Dialog.Title className="text-lg font-bold 700 mb-4">
             Full Comment
           </Dialog.Title>
-          <p className="text-gray-600">{modalContent}</p>
+          <p className="600">{modalContent}</p>
           <div className="text-right mt-6">
             <button
               onClick={() => setIsModalOpen(false)}

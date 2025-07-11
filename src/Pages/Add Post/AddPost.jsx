@@ -6,6 +6,7 @@ import { AuthContext } from "../../Context/AuthContext";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import { useNavigate } from "react-router";
 import GlobalLoader from "../../Components/Loader/Loader";
+import { Helmet } from "react-helmet";
 
 const AddPost = () => {
   const { user } = useContext(AuthContext);
@@ -45,38 +46,48 @@ const AddPost = () => {
   }, [axiosSecure]);
 
   // Check post limit & badge
-  useEffect(() => {
-    const checkPostLimit = async () => {
-      if (!user?.email) {
-        setCanPost(false);
-        setLoading(false);
-        return;
-      }
+useEffect(() => {
+  const checkPostLimit = async () => {
+    if (!user?.email) {
+      setCanPost(false);
+      setLoading(false);
+      return;
+    }
 
-      try {
-        const userRes = await axiosSecure.get(`/users/${user.email}`);
-        const currentUser = userRes.data;
-        const badge = currentUser?.badge?.toLowerCase() || "bronze";
-        setUserBadge(badge);
+    try {
+      // Get user badge
+      const userRes = await axiosSecure.get(`/users/${user.email}`);
+      const currentUser = userRes.data;
+      const badge = currentUser?.badge?.toLowerCase() || "bronze";
+      setUserBadge(badge);
 
-        if (badge === "gold") {
-          setCanPost(true);
+      if (badge === "gold") {
+        setCanPost(true); // Gold can post unlimited
+      } else {
+        // Fetch user's post count
+        const postsRes = await axiosSecure.get(`/posts/user/${user.email}`);
+        const userPosts = postsRes.data || [];
+
+        // ❗Fix: Only deny if post count is 5 or more
+        if (userPosts.length >= 5) {
+          setCanPost(false);
         } else {
-          const postsRes = await axiosSecure.get(`/posts/user/${user.email}`);
-          const userPosts = postsRes.data || [];
-          setCanPost(userPosts.length < 5);
+          setCanPost(true);
         }
-      } catch (err) {
-        console.error("Error checking post limit:", err);
-        toast.error("Failed to verify user access.");
-        setCanPost(false);
-      } finally {
-        setLoading(false);
       }
-    };
+    } catch (err) {
+      console.error("Error checking post limit:", err);
+      toast.error("Something went wrong. Please try again.");
+      // Fail-safe: let them post if unsure
+      setCanPost(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    checkPostLimit();
-  }, [user?.email, axiosSecure]);
+  checkPostLimit();
+}, [user?.email, axiosSecure]);
+
 
   const onSubmit = async (data) => {
     if (selectedTags.length === 0) {
@@ -150,6 +161,9 @@ const AddPost = () => {
 };
   return (
     <div className="min-h-screen py-12 px-4">
+      <Helmet>
+        Add Posts || Speakly
+      </Helmet>
       <div className="max-w-3xl mx-auto p-8">
         {canPost ? (
           <>

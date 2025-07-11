@@ -60,7 +60,7 @@ const UpdateProfile = () => {
         <title>Update Profile || Speakly</title>
       </Helmet>
 
-      <div className="w-full max-w-2xl bg-white/90 backdrop-blur-xl shadow-xl rounded-xl p-8 border border-blue-100">
+      <div className="w-full max-w-2xl bg-base-200/90 backdrop-blur-xl shadow-xl rounded-xl p-8 border border-blue-100">
         <h2 className="text-3xl font-bold text-blue-600 text-center mb-6">
           Update Profile
         </h2>
@@ -126,7 +126,7 @@ const UpdateProfile = () => {
             <button
               type="button"
               onClick={handleCancel}
-              className="flex-1 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400 transition"
+              className="flex-1 py-2 bg-gray-300 800 rounded hover:bg-gray-400 transition"
             >
               Cancel
             </button>

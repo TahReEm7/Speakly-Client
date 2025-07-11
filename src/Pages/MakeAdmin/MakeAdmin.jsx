@@ -61,7 +61,7 @@ const ManageAdmin = () => {
   );
 
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white rounded shadow">
+    <div className="max-w-4xl mx-auto p-6 bg-base-200 rounded shadow">
       <h2 className="text-2xl font-bold mb-6 text-center text-blue-700">
         Manage Admins
       </h2>
@@ -87,13 +87,13 @@ const ManageAdmin = () => {
           <tbody>
             {filteredUsers.length === 0 ? (
               <tr>
-                <td colSpan={4} className="text-center py-6 text-gray-500">
+                <td colSpan={4} className="text-center py-6 500">
                   No users found.
                 </td>
               </tr>
             ) : (
               filteredUsers.map((user) => (
-                <tr key={user._id} className="border-t hover:bg-gray-50">
+                <tr key={user._id} className="border-t hover:bg-base-300">
                   <td className="p-3">{user.name || "N/A"}</td>
                   <td className="p-3">{user.email}</td>
                   <td className="p-3 text-center">
@@ -101,7 +101,7 @@ const ManageAdmin = () => {
                       className={`px-2 py-1 rounded text-sm font-semibold ${
                         user.role === "admin"
                           ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-700"
+                          : "bg-yellow-100 text-yellow-700 "
                       }`}
                     >
                       {user.role || "user"}

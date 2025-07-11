@@ -62,7 +62,7 @@ const handleDelete = async (id) => {
       </h2>
 
       {myPosts.length === 0 ? (
-        <p className="text-center text-gray-600">
+        <p className="text-center 600">
           You haven’t posted anything yet.
         </p>
       ) : (
@@ -87,7 +87,7 @@ const handleDelete = async (id) => {
                   </td>
                   <td className="p-3 text-center">{post.upvotes}</td>
                   <td className="p-3 text-center">{post.downvotes}</td>
-                  <td className="p-3 text-center text-sm text-gray-500">
+                  <td className="p-3 text-center text-sm 500">
                     {new Date(post.createdAt).toLocaleDateString()}
                   </td>
                   <td className="p-3 text-center flex justify-center gap-2">

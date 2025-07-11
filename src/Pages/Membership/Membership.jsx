@@ -41,18 +41,18 @@ const Membership = () => {
   };
 
   return (
-    <div className="max-w-md mx-auto p-6 mt-10 bg-white shadow-lg rounded-xl text-center">
+    <div className="max-w-md mx-auto p-6 mt-10 bg-base-200 shadow-lg rounded-xl text-center">
       <Helmet>
         <title>Membership || Speakly</title>
       </Helmet>
 
       <FaCrown className="text-yellow-500 text-5xl mx-auto mb-4" />
       <h1 className="text-2xl font-bold mb-2">Become a Gold Member</h1>
-      <p className="text-gray-600 mb-4">
+      <p className="600 mb-4">
         Pay <span className="text-blue-600 font-semibold">N Taka / Dollar</span> to unlock:
       </p>
 
-      <ul className="text-left text-gray-700 mb-6 space-y-2">
+      <ul className="text-left 700 mb-6 space-y-2">
         <li>✅ More than 5 posts</li>
         <li>✅ Gold badge on profile</li>
         <li>✅ Priority support & features</li>

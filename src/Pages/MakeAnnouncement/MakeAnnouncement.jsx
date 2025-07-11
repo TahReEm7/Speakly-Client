@@ -41,7 +41,7 @@ const MakeAnnouncement = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto p-6 bg-white shadow rounded">
+    <div className="max-w-3xl mx-auto p-6 bg-base-200 shadow rounded">
       <h2 className="text-2xl font-bold mb-6 text-blue-700 text-center">
         Make an Announcement
       </h2>
@@ -55,14 +55,14 @@ const MakeAnnouncement = () => {
             className="w-14 h-14 rounded-full object-cover"
           />
           <div>
-            <p className="font-semibold text-gray-700">{user?.displayName}</p>
-            <p className="text-sm text-gray-500">{user?.email}</p>
+            <p className="font-semibold 700">{user?.displayName}</p>
+            <p className="text-sm 500">{user?.email}</p>
           </div>
         </div>
 
         {/* Title */}
         <div>
-          <label className="block text-gray-600 mb-1">Title</label>
+          <label className="block 600 mb-1">Title</label>
           <input
             type="text"
             name="title"
@@ -76,7 +76,7 @@ const MakeAnnouncement = () => {
 
         {/* Description */}
         <div>
-          <label className="block text-gray-600 mb-1">Description</label>
+          <label className="block 600 mb-1">Description</label>
           <textarea
             name="description"
             rows="4"

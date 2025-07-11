@@ -17,11 +17,11 @@ const TagsSection = ({ selectedTag, setSelectedTag }) => {
     <section className="max-w-7xl mx-auto px-4 py-6">
       <div className="text-center mb-4">
         <h2 className="text-xl font-semibold text-base-content">Search by Tags</h2>
-        <p className="text-sm text-gray-500">Click on a tag to filter related posts</p>
+        <p className="text-sm 500">Click on a tag to filter related posts</p>
       </div>
 
       {isLoading ? (
-        <p className="text-center text-gray-500">Loading tags...</p>
+        <p className="text-center 500">Loading tags...</p>
       ) : isError ? (
         <p className="text-center text-red-500">Failed to load tags.</p>
       ) : (

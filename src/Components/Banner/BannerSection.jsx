@@ -12,7 +12,7 @@ const BannerSection = ({ onSearch }) => {
     <section className="bg-base-100 p-8 shadow-md">
       <div className="max-w-4xl mx-auto text-center">
         <h1 className="text-3xl font-bold mb-4">Search Posts by Tags</h1>
-        <p className="mb-6 text-gray-400">
+        <p className="mb-6 400">
           Enter keywords to find relevant posts.
         </p>
         <form onSubmit={handleSubmit} className="flex justify-center gap-3">

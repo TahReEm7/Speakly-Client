@@ -1,11 +1,13 @@
-import React, { useState, useContext } from "react";
+import React, { useContext, useState } from "react";
 import { BsEyeFill, BsEyeSlash } from "react-icons/bs";
 import { FcGoogle } from "react-icons/fc";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast, Toaster } from "react-hot-toast";
 import { Helmet } from "react-helmet";
 import { AuthContext } from "../Context/AuthContext";
+import { useForm } from "react-hook-form";
+import { saveUserToDb } from "../Components/saveUserToDb/saveUserToDb";
 
 const fadeIn = {
   hidden: { opacity: 0, y: 30 },
@@ -17,64 +19,20 @@ const Login = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const from = location.state?.from?.pathname || "/";
+  
 
   const [active, setActive] = useState(false);
-  const [error, setError] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [formErrors, setFormErrors] = useState({});
+  const [authError, setAuthError] = useState("");
 
-  // Validate inputs and set errors dynamically
-  const validate = (fieldName, value) => {
-    let errors = { ...formErrors };
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm();
 
-    if (fieldName === "email") {
-      const emailRegex = /\S+@\S+\.\S+/;
-      if (!value) {
-        errors.email = "Email is required.";
-      } else if (!emailRegex.test(value)) {
-        errors.email = "Please enter a valid email address.";
-      } else {
-        delete errors.email;
-      }
-    }
-
-    if (fieldName === "password") {
-      if (!value) {
-        errors.password = "Password is required.";
-      } else if (value.length < 6) {
-        errors.password = "Password must be at least 6 characters long.";
-      } else {
-        delete errors.password;
-      }
-    }
-
-    setFormErrors(errors);
-  };
-
-  // Handle input changes and validate dynamically
-  const handleEmailChange = (e) => {
-    const val = e.target.value;
-    setEmail(val);
-    validate("email", val);
-  };
-
-  const handlePasswordChange = (e) => {
-    const val = e.target.value;
-    setPassword(val);
-    validate("password", val);
-  };
-
-  const handleLogin = (e) => {
-    e.preventDefault();
-    // Final validation before submit
-    validate("email", email);
-    validate("password", password);
-
-    if (Object.keys(formErrors).length > 0) {
-      toast.error("Please fix the errors.");
-      return;
-    }
+  const onSubmit = ({ email, password }) => {
+    setAuthError("");
 
     signInUser(email, password)
       .then(() => {
@@ -82,26 +40,27 @@ const Login = () => {
         navigate(from, { replace: true });
       })
       .catch((err) => {
-        setError("Login failed: " + err.message);
+        setAuthError("Login failed: " + err.message);
       });
   };
 
-  const handleGoogleLogIn = () => {
-    googleSignIn()
-      .then((result) => {
-        toast.success("Google sign-in successful!");
-        navigate(from, { replace: true });
-      })
-      .catch(() => setError("Google sign-in failed."));
-  };
+const handleGoogleLogIn = () => {
+  googleSignIn()
+    .then(async (result) => {
+      await saveUserToDb(result.user); 
+      toast.success("Signed in with Google!");
+      navigate(from, { replace: true });
+    })
+    .catch(() => setError("Google sign-in failed."));
+};
 
   return (
     <main className="w-full min-h-screen bg-gradient-to-br from-green-400 to-green-200 flex items-center justify-center p-6">
-       <Helmet>
+      <Helmet>
         <title>Login || Speakly</title>
       </Helmet>
       <motion.form
-        onSubmit={handleLogin}
+        onSubmit={handleSubmit(onSubmit)}
         className="w-full sm:w-[500px] bg-base-200 rounded-xl sm:py-8 sm:px-10 p-6 shadow-xl flex flex-col gap-6"
         variants={fadeIn}
         initial="hidden"
@@ -116,54 +75,65 @@ const Login = () => {
           Welcome Back
         </motion.h3>
 
-        {error && (
+        {authError && (
           <motion.p
             className="text-red-600 text-center font-semibold"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
-            {error}
+            {authError}
           </motion.p>
         )}
 
+        {/* Email */}
         <motion.div className="w-full" variants={fadeIn}>
           <input
             type="email"
-            name="email"
             placeholder="Email"
-            className={`input input-bordered w-full ${formErrors.email ? "border-red-500" : ""}`}
-            value={email}
-            onChange={handleEmailChange}
-            required
+            className={`input input-bordered w-full ${errors.email ? "border-red-500" : ""}`}
+            {...register("email", {
+              required: "Email is required.",
+              pattern: {
+                value: /\S+@\S+\.\S+/,
+                message: "Enter a valid email address.",
+              },
+            })}
           />
-          {formErrors.email && <p className="text-red-500 text-sm mt-1">{formErrors.email}</p>}
+          {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
         </motion.div>
 
+        {/* Password */}
         <motion.div className="relative w-full" variants={fadeIn}>
           <input
             type={active ? "text" : "password"}
-            name="password"
             placeholder="Password"
-            className={`input input-bordered w-full ${formErrors.password ? "border-red-500" : ""}`}
-            value={password}
-            onChange={handlePasswordChange}
-            required
+            className={`input input-bordered w-full ${errors.password ? "border-red-500" : ""}`}
+            {...register("password", {
+              required: "Password is required.",
+              minLength: {
+                value: 6,
+                message: "Password must be at least 6 characters.",
+              },
+            })}
           />
-          {formErrors.password && <p className="text-red-500 text-sm mt-1">{formErrors.password}</p>}
+          {errors.password && (
+            <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
+          )}
 
           {active ? (
             <BsEyeSlash
-              className="absolute top-1/2 right-3 transform -translate-y-1/2 text-gray-500 cursor-pointer "
+              className="absolute top-1/2 right-3 transform -translate-y-1/2 500 cursor-pointer"
               onClick={() => setActive(false)}
             />
           ) : (
             <BsEyeFill
-              className="absolute top-1/2 right-3 transform -translate-y-1/2 text-gray-500 cursor-pointer"
+              className="absolute top-1/2 right-3 transform -translate-y-1/2 500 cursor-pointer"
               onClick={() => setActive(true)}
             />
           )}
         </motion.div>
 
+        {/* Submit */}
         <motion.button
           type="submit"
           className="btn btn-outline btn-success w-full"
@@ -173,10 +143,7 @@ const Login = () => {
           Login
         </motion.button>
 
-        <motion.div
-          className="flex items-center justify-center gap-2 text-gray-700"
-          variants={fadeIn}
-        >
+        <motion.div className="flex items-center justify-center gap-2 700" variants={fadeIn}>
           Don’t have an account?
           <Link to="/registration" className="text-green-600 underline">
             Register
@@ -185,13 +152,13 @@ const Login = () => {
 
         <motion.div className="flex items-center justify-center gap-3" variants={fadeIn}>
           <hr className="w-[40%] border-gray-400" />
-          <span className="text-gray-500">or</span>
+          <span className="500">or</span>
           <hr className="w-[40%] border-gray-400" />
         </motion.div>
 
         <motion.button
-          onClick={handleGoogleLogIn}
           type="button"
+          onClick={handleGoogleLogIn}
           className="btn btn-block btn-outline btn-success"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
