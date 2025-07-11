@@ -450,7 +450,7 @@ const PostDetails = () => {
       {/* Author & Time */}
       <div className="flex items-center mb-4">
         <img
-          src={post.author?.photoURL}
+          src={post.author?.image}
           alt={post.author?.name}
           className="w-12 h-12 rounded-full object-cover"
         />

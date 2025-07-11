@@ -83,7 +83,7 @@ const Profile = () => {
         {/* Top Section */}
         <div className="flex flex-col md:flex-row items-center gap-8">
           <img
-            src={user?.photoURL}
+            src={user?.photo}
             alt="Profile"
             className="w-32 h-32 rounded-full object-cover shadow-lg border-4 border-blue-400"
           />

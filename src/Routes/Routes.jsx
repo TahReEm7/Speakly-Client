@@ -19,6 +19,7 @@ import MakeAnnouncement from "../Pages/MakeAnnouncement/MakeAnnouncement";
 import ManageActivities from "../Pages/ManageActivities/ManageActivities";
 import AdminRoute from "./AdminRoute";
 import AdminProfile from "../Pages/AdminProfile/AdminProfile";
+import Payment from "../Payment/Payment";
 
 const router = createBrowserRouter([
   {
@@ -102,6 +103,10 @@ const router = createBrowserRouter([
     path: "/registration",
     element: <Registration />,
   },
+  {
+  path: "/payment",
+  element: <Payment />,
+}
 ]);
 
 export default router;

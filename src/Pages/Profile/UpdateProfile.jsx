@@ -65,7 +65,10 @@ const UpdateProfile = () => {
           Update Profile
         </h2>
 
-        <form onSubmit={handleUpdate} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form
+          onSubmit={handleUpdate}
+          className="grid grid-cols-1 md:grid-cols-2 gap-4"
+        >
           <div>
             <label className="block text-blue-600 mb-1">Name</label>
             <input
@@ -81,13 +84,25 @@ const UpdateProfile = () => {
           <div>
             <label className="block text-blue-600 mb-1">Photo URL</label>
             <input
-              type="text"
-              value={photoURL}
-              onChange={(e) => setPhotoURL(e.target.value)}
-              className="w-full border border-gray-300 p-2 rounded focus:ring focus:ring-blue-200"
-              placeholder="Paste image URL"
-              required
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files[0];
+                if (file) {
+                  const localImageURL = URL.createObjectURL(file);
+                  setPhotoURL(localImageURL);
+                }
+              }}
+              className="w-full border border-gray-300 p-2 rounded focus:ring focus:ring-blue-200 bg-white"
             />
+
+            {photoURL && (
+              <img
+                src={photoURL}
+                alt="Preview"
+                className="mt-2 w-20 h-20 object-cover rounded-full border"
+              />
+            )}
           </div>
 
           <div>
@@ -145,4 +160,3 @@ const UpdateProfile = () => {
 };
 
 export default UpdateProfile;
-

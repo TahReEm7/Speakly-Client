@@ -70,12 +70,20 @@ const PostsList = ({ selectedTag, searchText }) => {
               <h3 className="text-xl font-bold mb-1">{post.title}</h3>
             </Link>
             <div className="flex items-center space-x-2 text-gray-500 text-sm mb-2">
+            
+                <img
+                  src={post.author.image}
+                  alt={post.author.name}
+                  className="w-6 h-6 rounded-full object-cover"
+                />
               <span>By {post.author?.name || "Unknown"}</span>
               <span>•</span>
               <span>{new Date(post.createdAt).toLocaleDateString()}</span>
             </div>
 
-            <p className="text-gray-700 mb-3 line-clamp-3">{post.contentSnippet}</p>
+            <p className="text-gray-700 mb-3 line-clamp-3">
+              {post.contentSnippet}
+            </p>
 
             <div className="flex flex-wrap gap-2 mb-3">
               {post.tags.map((tag) => (

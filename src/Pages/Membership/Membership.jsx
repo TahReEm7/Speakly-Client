@@ -1,43 +1,22 @@
-import React, { useContext, useState } from 'react';
-import { Helmet } from 'react-helmet';
-import { FaCrown } from 'react-icons/fa';
-import { AuthContext } from '../../context/AuthContext';
-import toast from 'react-hot-toast';
-import Swal from 'sweetalert2';
+import React, { useContext } from "react";
+import { Helmet } from "react-helmet";
+import { FaCrown } from "react-icons/fa";
+import toast from "react-hot-toast";
+import { AuthContext } from "../../Context/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 const Membership = () => {
-  const { user } = useContext(AuthContext); // Make sure this is defined in your context
-  const [isProcessing, setIsProcessing] = useState(false);
+  const { user } = useContext(AuthContext);
+  const navigate = useNavigate();
 
-  const handlePayment = async () => {
+  const handlePayClick = () => {
     if (!user) {
-      toast.error("Please login first.");
-      return;
+      toast.error("Please login to continue");
+      return navigate("/login", { state: { from: "/membership" } });
     }
 
-    setIsProcessing(true);
-
-    // Simulate payment process
-    setTimeout(async () => {
-      setIsProcessing(false);
-
-      try {
-        // Update user's membership status
-        await updateUserMembership(true);
-
-        Swal.fire({
-          title: "🎉 Membership Activated!",
-          text: "You are now a Gold Member.",
-          icon: "success",
-          confirmButtonText: "Awesome!",
-        });
-
-        toast.success("Gold Membership granted!");
-      } catch (error) {
-        console.error(error);
-        toast.error("Payment failed. Try again.");
-      }
-    }, 2000);
+    // ✅ Redirect to Stripe payment page route
+    navigate("/payment");
   };
 
   return (
@@ -49,7 +28,7 @@ const Membership = () => {
       <FaCrown className="text-yellow-500 text-5xl mx-auto mb-4" />
       <h1 className="text-2xl font-bold mb-2">Become a Gold Member</h1>
       <p className="600 mb-4">
-        Pay <span className="text-blue-600 font-semibold">N Taka / Dollar</span> to unlock:
+        Pay <span className="text-blue-600 font-semibold">$9.99</span> to unlock:
       </p>
 
       <ul className="text-left 700 mb-6 space-y-2">
@@ -58,12 +37,8 @@ const Membership = () => {
         <li>✅ Priority support & features</li>
       </ul>
 
-      <button
-        onClick={handlePayment}
-        disabled={isProcessing}
-        className={`btn btn-primary w-full ${isProcessing && "btn-disabled"}`}
-      >
-        {isProcessing ? "Processing..." : "Pay Now"}
+      <button onClick={handlePayClick} className="btn btn-primary w-full">
+        Pay Now
       </button>
     </div>
   );

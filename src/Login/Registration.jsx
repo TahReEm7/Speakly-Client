@@ -29,6 +29,7 @@ const Signup = () => {
     watch,
     setError,
     getValues,
+    setValue,
     formState: { errors },
   } = useForm();
 
@@ -44,20 +45,16 @@ const Signup = () => {
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const urlRegex = /^(https?:\/\/.*\.(?:png|jpg|jpeg|gif|svg|webp))$/i;
-
     if (!emailRegex.test(email)) {
       setError("email", { type: "manual", message: "Invalid email format." });
       return;
     }
 
-    if (!urlRegex.test(photoURL)) {
-      setError("photoURL", { type: "manual", message: "Invalid image URL." });
-      return;
-    }
-
     if (password !== confirmPassword) {
-      setError("confirmPassword", { type: "manual", message: "Passwords do not match." });
+      setError("confirmPassword", {
+        type: "manual",
+        message: "Passwords do not match.",
+      });
       return;
     }
 
@@ -110,7 +107,7 @@ const Signup = () => {
           Create Your Account
         </motion.h3>
 
-        {/* Name & Photo URL */}
+        {/* Name & Photo Upload */}
         <motion.div className="flex flex-col sm:flex-row gap-4" variants={fadeIn}>
           <div className="w-full">
             <input
@@ -119,18 +116,30 @@ const Signup = () => {
               {...register("name", { required: "Name is required" })}
               className="input input-bordered w-full"
             />
-            {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>}
+            {errors.name && (
+              <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
+            )}
           </div>
 
           <div className="w-full">
             <input
-              type="text"
-              placeholder="Photo URL"
-              {...register("photoURL", { required: "Photo URL is required" })}
-              className="input input-bordered w-full"
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files[0];
+                if (file) {
+                  const previewURL = URL.createObjectURL(file);
+                  setValue("photoURL", previewURL);
+                }
+              }}
+              className="file-input file-input-bordered w-full"
             />
-            {errors.photoURL && (
-              <p className="text-red-500 text-sm mt-1">{errors.photoURL.message}</p>
+            {getValues("photoURL") && (
+              <img
+                src={getValues("photoURL")}
+                alt="Preview"
+                className="mt-2 w-20 h-20 object-cover rounded-full border"
+              />
             )}
           </div>
         </motion.div>
@@ -143,9 +152,11 @@ const Signup = () => {
           className="input input-bordered w-full"
           variants={fadeIn}
         />
-        {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
+        {errors.email && (
+          <p className="text-red-500 text-sm">{errors.email.message}</p>
+        )}
 
-        {/* Password + Confirm Password */}
+        {/* Password & Confirm */}
         <motion.div className="flex flex-col sm:flex-row gap-4 w-full" variants={fadeIn}>
           <div className="relative w-full">
             <input
@@ -159,12 +170,12 @@ const Signup = () => {
             )}
             {active ? (
               <BsEyeSlash
-                className="absolute top-1/2 right-3 transform -translate-y-1/2 500 cursor-pointer"
+                className="absolute top-1/2 right-3 transform -translate-y-1/2 cursor-pointer"
                 onClick={() => setActive(false)}
               />
             ) : (
               <BsEyeFill
-                className="absolute top-1/2 right-3 transform -translate-y-1/2 500 cursor-pointer"
+                className="absolute top-1/2 right-3 transform -translate-y-1/2 cursor-pointer"
                 onClick={() => setActive(true)}
               />
             )}
@@ -174,17 +185,21 @@ const Signup = () => {
             <input
               type={active ? "text" : "password"}
               placeholder="Confirm Password"
-              {...register("confirmPassword", { required: "Confirm your password" })}
+              {...register("confirmPassword", {
+                required: "Confirm your password",
+              })}
               className="input input-bordered w-full"
             />
             {errors.confirmPassword && (
-              <p className="text-red-500 text-sm mt-1">{errors.confirmPassword.message}</p>
+              <p className="text-red-500 text-sm mt-1">
+                {errors.confirmPassword.message}
+              </p>
             )}
           </div>
         </motion.div>
 
         {/* Password Rules */}
-        <motion.div className="text-sm space-y-1 600" variants={fadeIn}>
+        <motion.div className="text-sm space-y-1" variants={fadeIn}>
           <p className={passwordRules.length ? "text-green-600" : ""}>
             {passwordRules.length ? "✓" : "○"} At least 6 characters
           </p>
@@ -196,10 +211,10 @@ const Signup = () => {
           </p>
         </motion.div>
 
-        {/* Terms Checkbox */}
+        {/* Terms */}
         <motion.label
           htmlFor="checkbox"
-          className="cursor-pointer 600 flex gap-2 items-start"
+          className="cursor-pointer flex gap-2 items-start"
           variants={fadeIn}
         >
           <input type="checkbox" {...register("checkbox")} className="mt-1" />
@@ -225,21 +240,22 @@ const Signup = () => {
           Register
         </motion.button>
 
-        {/* Links */}
-        <motion.div className="flex items-center justify-center gap-2 700" variants={fadeIn}>
+        {/* Login Link */}
+        <motion.div className="flex items-center justify-center gap-2" variants={fadeIn}>
           Already have an account?
           <Link to="/login" className="text-green-600 underline">
             Login
           </Link>
         </motion.div>
 
-        {/* OR Google */}
+        {/* Divider */}
         <motion.div className="flex items-center justify-center gap-3" variants={fadeIn}>
           <hr className="w-[40%] border-gray-400" />
-          <span className="500">or</span>
+          <span>or</span>
           <hr className="w-[40%] border-gray-400" />
         </motion.div>
 
+        {/* Google Login */}
         <motion.button
           onClick={handleGoogleLogIn}
           type="button"
