@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
+import { FaCrown, FaMedal } from "react-icons/fa";
 
 const ManageAdmin = () => {
   const axiosSecure = useAxiosSecure();
@@ -55,9 +56,7 @@ const ManageAdmin = () => {
   };
 
   const filteredUsers = users.filter((u) =>
-    (u.name || u.email)
-      .toLowerCase()
-      .includes(search.trim().toLowerCase())
+    (u.name || u.email).toLowerCase().includes(search.trim().toLowerCase())
   );
 
   return (
@@ -80,7 +79,7 @@ const ManageAdmin = () => {
             <tr>
               <th className="p-3 text-left">Name</th>
               <th className="p-3 text-left">Email</th>
-              <th className="p-3 text-center">Role</th>
+              <th className="p-3 text-center">Subscription</th>
               <th className="p-3 text-center">Action</th>
             </tr>
           </thead>
@@ -97,16 +96,19 @@ const ManageAdmin = () => {
                   <td className="p-3">{user.name || "N/A"}</td>
                   <td className="p-3">{user.email}</td>
                   <td className="p-3 text-center">
-                    <span
-                      className={`px-2 py-1 rounded text-sm font-semibold ${
-                        user.role === "admin"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-yellow-100 text-yellow-700 "
-                      }`}
-                    >
-                      {user.role || "user"}
-                    </span>
+                    {user.badge === "gold" ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 text-sm font-medium">
+                        <FaCrown className="text-yellow-500" />
+                        Gold
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 text-sm font-medium">
+                        <FaMedal className="text-orange-500" />
+                        Bronze
+                      </span>
+                    )}
                   </td>
+
                   <td className="p-3 text-center">
                     <button
                       onClick={() => handleRoleChange(user)}

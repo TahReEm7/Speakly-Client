@@ -12,6 +12,8 @@ const PostsList = ({ selectedTag, searchText }) => {
   const [sortBy, setSortBy] = useState("newest");
   const limit = 5;
 
+
+
   // Only use tanstack query for GET requests
   const fetchPosts = async () => {
     let query = `?page=${page}&limit=${limit}`;

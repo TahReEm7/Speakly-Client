@@ -6,10 +6,10 @@ import AnnouncementsSection from '../../Components/Announcments/AnnouncementsSec
 import PostsList from '../../Components/PostsList/PostsList';
 import { Toaster } from 'react-hot-toast';
 
+
 const Home = () => {
   const [selectedTag, setSelectedTag] = useState("");
   const [searchText, setSearchText] = useState(""); // ✅ new state
-
   return (
     <div>
       <Helmet>
