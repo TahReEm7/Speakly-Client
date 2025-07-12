@@ -7,6 +7,7 @@ import PostsList from '../../Components/PostsList/PostsList';
 import { Toaster } from 'react-hot-toast';
 
 
+
 const Home = () => {
   const [selectedTag, setSelectedTag] = useState("");
   const [searchText, setSearchText] = useState(""); // ✅ new state
@@ -16,7 +17,7 @@ const Home = () => {
         <title>Home || Speakly</title>
       </Helmet>
       <Toaster position="top-center" reverseOrder={false} />
-
+   
       {/* Pass setSearchText function as onSearch prop */}
       <BannerSection onSearch={setSearchText} />
       <AnnouncementsSection />

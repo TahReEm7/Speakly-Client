@@ -1,29 +1,23 @@
-import { Navigate, Outlet } from "react-router-dom";
-import { useContext } from "react";
-import { AuthContext } from "../Context/AuthContext";
-import useUserRoleByEmail from "../Hooks/useUserRoleByEmail";
-import GlobalLoader from "../Components/Loader/Loader";
+import React, { Children, use } from 'react';
+
+import { Navigate } from 'react-router';
+import { AuthContext } from '../Context/AuthContext';
+import useUserRoleByEmail from '../Hooks/useUserRoleByEmail';
 
 
-const AdminRoute = () => {
-  const { user } = useContext(AuthContext);
-  const { role, loading } = useUserRoleByEmail();
+const AdminRoute = ({ children }) => {
+    const { user, loading } = use(AuthContext)
+    const { role, roleLoading } = useUserRoleByEmail();
 
-  if (!user) {
-  
-    return <Navigate to="/login" replace />;
-  }
+    if (loading || roleLoading) {
+        return <span className="loading loading-spinner loading-xl"></span>
+    }
 
-  if (loading) {
-    return <GlobalLoader></GlobalLoader>;
-  }
+    if (!user || role !== 'admin') {
+        return <Navigate state={{ from: location.pathname }} to="/forbidden"></Navigate>
+    }
 
-  if (role !== "admin") {
-   
-    return <Navigate to="/" replace />;
-  }
-
-  return <Outlet />; 
+    return children;
 };
 
 export default AdminRoute;
