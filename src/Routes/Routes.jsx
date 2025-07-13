@@ -16,9 +16,10 @@ import CommentPage from "../Components/CommentPage/CommentPage";
 import ManageAdmin from "../Pages/MakeAdmin/MakeAdmin";
 import MakeAnnouncement from "../Pages/MakeAnnouncement/MakeAnnouncement";
 import ManageActivities from "../Pages/ManageActivities/ManageActivities";
-import AdminRoute from "./AdminRoute";
+
 import AdminProfile from "../Pages/AdminProfile/AdminProfile";
 import Payment from "../Payment/Payment";
+import AdminRoute from "./AdminRoute";
 
 const router = createBrowserRouter([
   {
@@ -82,15 +83,15 @@ const router = createBrowserRouter([
   },
    {
     path: "/dashboard/admin-profile",
-    element: <AdminRoute><PrivateRoute><AdminProfile /></PrivateRoute></AdminRoute> ,
+    element: <PrivateRoute><AdminProfile /></PrivateRoute> ,
   },
     {
     path: "/dashboard/make-announcement",
-    element: <AdminRoute><PrivateRoute><MakeAnnouncement /></PrivateRoute></AdminRoute> ,
+    element: <PrivateRoute><MakeAnnouncement /></PrivateRoute> ,
   },
   {
     path: "/dashboard/manage-activities",
-    element: <AdminRoute><PrivateRoute><ManageActivities /></PrivateRoute></AdminRoute> ,
+    element: <PrivateRoute><ManageActivities /></PrivateRoute> ,
   },
     ],
   },
@@ -105,7 +106,11 @@ const router = createBrowserRouter([
   {
   path: "/payment",
   element: <Payment />,
-}
+},
+ {
+  path: "/forbidden",
+  element: <div>you are not the admin</div>,
+},
 ]);
 
 export default router;

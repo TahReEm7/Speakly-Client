@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState, useContext, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   FaArrowUp,
@@ -31,18 +31,14 @@ const PostDetails = () => {
   const [userVote, setUserVote] = useState(null);
   const [comments, setComments] = useState([]);
 
-  // For new top-level comment input
   const [commentText, setCommentText] = useState("");
-
-  // For editing comment/reply
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editedText, setEditedText] = useState("");
 
-  // For reply inputs per comment/reply id
-  // Keep reply inputs in a stable object keyed by comment id, so inputs don't lose focus on rerender
+  // Reply inputs per comment id
   const [replyInputs, setReplyInputs] = useState({});
 
-  // For showing all replies toggles per comment id
+  // Show all replies toggle per comment id
   const [showAllReplies, setShowAllReplies] = useState({});
 
   // Normalize replies recursively to ensure replies array always exists
@@ -62,6 +58,7 @@ const PostDetails = () => {
         setUpvotes(res.data.upvotes || 0);
         setDownvotes(res.data.downvotes || 0);
         setComments(normalizeReplies(res.data.comments || []));
+        setUserVote(res.data.userVote || null); // if backend sends user vote state
       })
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
@@ -117,10 +114,7 @@ const PostDetails = () => {
     };
 
     try {
-      const res = await axiosSecure.post(
-        `/posts/${id}/comments`,
-        newCommentPayload
-      );
+      const res = await axiosSecure.post(`/posts/${id}/comments`, newCommentPayload);
       if (res.data?.success) {
         setComments((prev) => [res.data.comment, ...prev]);
         setCommentText("");
@@ -140,18 +134,14 @@ const PostDetails = () => {
     }
 
     try {
-      const res = await axiosSecure.patch(
-        `/posts/${id}/comments/${commentId}`,
-        {
-          comment: editedText,
-        }
-      );
+      const res = await axiosSecure.patch(`/posts/${id}/comments/${commentId}`, {
+        comment: editedText,
+      });
       if (res.data?.modifiedCount === 1) {
         const updateComments = (commentsList) =>
           commentsList.map((c) => {
             if (c._id === commentId) return { ...c, comment: editedText };
-            if (c.replies?.length)
-              return { ...c, replies: updateComments(c.replies) };
+            if (c.replies?.length) return { ...c, replies: updateComments(c.replies) };
             return c;
           });
         setComments((prev) => updateComments(prev));
@@ -180,9 +170,7 @@ const PostDetails = () => {
 
       if (!result.isConfirmed) return;
 
-      const res = await axiosSecure.delete(
-        `/posts/${id}/comments/${commentId}`
-      );
+      const res = await axiosSecure.delete(`/posts/${id}/comments/${commentId}`);
       if (res.data?.modifiedCount === 1) {
         // Remove comment recursively
         const removeCommentById = (commentsList) =>
@@ -221,27 +209,28 @@ const PostDetails = () => {
     };
 
     try {
-      const res = await axiosSecure.post(
-        `/posts/${id}/comments`,
-        newReplyPayload
-      );
+      const res = await axiosSecure.post(`/posts/${id}/comments`, newReplyPayload);
       if (res.data?.success) {
         // Add reply to the correct comment in state recursively
         const addReplyById = (commentsList) =>
           commentsList.map((c) => {
             if (c._id === parentCommentId) {
-              const newReplies = c.replies
-                ? [...c.replies, res.data.comment]
-                : [res.data.comment];
+              const newReplies = c.replies ? [...c.replies, res.data.comment] : [res.data.comment];
               return { ...c, replies: newReplies };
             }
-            if (c.replies?.length)
-              return { ...c, replies: addReplyById(c.replies) };
+            if (c.replies?.length) return { ...c, replies: addReplyById(c.replies) };
             return c;
           });
 
         setComments((prev) => addReplyById(prev));
-        setReplyInputs((prev) => ({ ...prev, [parentCommentId]: "" }));
+
+        // Hide reply textarea after submitting
+        setReplyInputs((prev) => {
+          const copy = { ...prev };
+          delete copy[parentCommentId];
+          return copy;
+        });
+
         setShowAllReplies((prev) => ({ ...prev, [parentCommentId]: true })); // Show all after reply
         toast.success("Reply sent!");
       }
@@ -259,20 +248,43 @@ const PostDetails = () => {
     }));
   };
 
-  // Recursive component to render comments and their replies
-  const Comment = ({ comment, depth = 0 }) => {
-    const isEditing = editingCommentId === comment._id;
-    const isReply = depth > 0;
+  // Refs for auto-focus in Comment component
+  // We'll create refs inside Comment component for reply and edit inputs
 
-    const repliesToShow = showAllReplies[comment._id]
-      ? comment.replies || []
-      : (comment.replies || []).slice(0, 2);
+  // Recursive component to render comments and their replies
+const Comment = ({ comment, depth = 0 }) => {
+  const isEditing = editingCommentId === comment._id;
+  const isReply = depth > 0;
+
+  const repliesToShow = showAllReplies[comment._id]
+    ? comment.replies || []
+    : (comment.replies || []).slice(0, 2);
+
+ const replyInputRef = useRef(null);
+const editInputRef = useRef(null);
+
+useEffect(() => {
+  if (replyInputRef.current) {
+    const el = replyInputRef.current;
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length); // cursor at end
+  }
+}, [replyInputs[comment._id]]);
+
+useEffect(() => {
+  if (isEditing && editInputRef.current) {
+    const el = editInputRef.current;
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  }
+}, [isEditing]);
+
 
     return (
       <div
         className={`mb-4 p-3 rounded-lg shadow-sm transition-all duration-200 ${
           isReply
-            ? "bg-gray-100 ml-6 border-l-4 border-blue-200"
+            ? "bg-base-200 ml-6 border-l-4 border-blue-300"
             : "bg-base-100"
         }`}
       >
@@ -291,6 +303,7 @@ const PostDetails = () => {
             {isEditing ? (
               <>
                 <textarea
+                  ref={editInputRef}
                   value={editedText}
                   onChange={(e) => setEditedText(e.target.value)}
                   rows={2}
@@ -315,9 +328,7 @@ const PostDetails = () => {
                 </div>
               </>
             ) : (
-              <div className="text-sm mt-1 whitespace-pre-wrap">
-                {comment.comment}
-              </div>
+              <div className="text-sm mt-1 whitespace-pre-wrap">{comment.comment}</div>
             )}
 
             {/* Created Time */}
@@ -340,14 +351,13 @@ const PostDetails = () => {
               </button>
             )}
 
-            {/* Reply form */}
+            {/* Reply textarea */}
             {user && replyInputs.hasOwnProperty(comment._id) && (
               <div className="mt-2">
                 <textarea
+                  ref={replyInputRef}
                   value={replyInputs[comment._id]}
-                  onChange={(e) =>
-                    handleReplyInputChange(comment._id, e.target.value)
-                  }
+                  onChange={(e) => handleReplyInputChange(comment._id, e.target.value)}
                   rows={2}
                   placeholder="Write a reply..."
                   className="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:ring-blue-200"
@@ -380,15 +390,14 @@ const PostDetails = () => {
                   <Comment key={reply._id} comment={reply} depth={depth + 1} />
                 ))}
 
-                {comment.replies?.length > 2 &&
-                  !showAllReplies[comment._id] && (
-                    <button
-                      onClick={() => toggleShowReplies(comment._id)}
-                      className="btn btn-link btn-xs mt-2"
-                    >
-                      Show all {comment.replies.length} replies
-                    </button>
-                  )}
+                {comment.replies?.length > 2 && !showAllReplies[comment._id] && (
+                  <button
+                    onClick={() => toggleShowReplies(comment._id)}
+                    className="btn btn-link btn-xs mt-2"
+                  >
+                    Show all {comment.replies.length} replies
+                  </button>
+                )}
 
                 {comment.replies?.length > 2 && showAllReplies[comment._id] && (
                   <button
@@ -436,6 +445,7 @@ const PostDetails = () => {
       <Helmet>
         <title>{post.title} || Speakly</title>
       </Helmet>
+
       {/* Toast container */}
       <Toaster position="top-center" />
 
@@ -483,7 +493,7 @@ const PostDetails = () => {
         <button
           onClick={() => handleVote("up")}
           className={`flex items-center gap-2 text-xl transition ${
-            userVote === "up" ? "text-blue-600" : "600"
+            userVote === "up" ? "text-blue-600" : "text-gray-600"
           }`}
         >
           <FaArrowUp />
@@ -492,7 +502,7 @@ const PostDetails = () => {
         <button
           onClick={() => handleVote("down")}
           className={`flex items-center gap-2 text-xl transition ${
-            userVote === "down" ? "text-red-500" : "600"
+            userVote === "down" ? "text-red-500" : "text-gray-600"
           }`}
         >
           <FaArrowDown />
@@ -500,7 +510,7 @@ const PostDetails = () => {
         </button>
         <button
           onClick={handleShare}
-          className="flex items-center gap-2 text-xl 600 hover:900 transition"
+          className="flex items-center gap-2 text-xl text-gray-600 hover:text-gray-900 transition"
         >
           <FaShareAlt />
           <span>Share</span>
@@ -520,33 +530,31 @@ const PostDetails = () => {
               onChange={(e) => setCommentText(e.target.value)}
               rows={3}
               placeholder="Write your comment..."
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-200"
+              className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring focus:ring-blue-300"
+              required
             />
             <button
               type="submit"
-              className="mt-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+              className="btn btn-primary mt-2"
+              disabled={!commentText.trim()}
             >
               Post Comment
             </button>
           </form>
         ) : (
-          <div className="600 mb-6">
-            Please{" "}
-            <button
-              onClick={() => navigate("/login")}
-              className="text-blue-600 hover:underline font-medium"
-            >
-              login
-            </button>{" "}
-            to comment.
-          </div>
+          <p className="text-sm text-gray-500 mb-6">
+            Please log in to comment.
+          </p>
         )}
 
-        {comments.length === 0 && <p className="500">No comments yet.</p>}
-
-        {comments.map((c) => (
-          <Comment key={c._id} comment={c} depth={0} />
-        ))}
+        {/* Recursive comments list */}
+        {comments.length > 0 ? (
+          comments.map((comment) => (
+            <Comment key={comment._id} comment={comment} depth={0} />
+          ))
+        ) : (
+          <p className="text-gray-500">No comments yet. Be the first!</p>
+        )}
       </div>
     </div>
   );
