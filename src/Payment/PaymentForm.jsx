@@ -42,7 +42,11 @@ const PaymentForm = () => {
     setError("");
     setClientSecret("");
     axiosSecure
-      .post("/create-payment-intent", { amountInCents, email, membershipType: "gold" })
+      .post("/create-payment-intent", {
+        amountInCents,
+        email,
+        membershipType: "gold",
+      })
       .then((res) => {
         if (res.data.clientSecret) setClientSecret(res.data.clientSecret);
         else throw new Error("Failed to get payment intent.");
@@ -63,7 +67,7 @@ const PaymentForm = () => {
       return;
     }
     if (!name.trim() || !email.trim()) {
-      setError("Please provide your name and email.");
+      setError("Please provide name and email.");
       return;
     }
 
@@ -111,23 +115,32 @@ const PaymentForm = () => {
 
         const res = await axiosSecure.post("/payments", paymentData);
 
-        if (res.data.insertedId || res.data.success) {
-          // Patch user badge to "gold"
-          await axiosSecure.patch(`/users/${encodeURIComponent(email)}`, { badge: "gold" });
-
-          await Swal.fire({
-            icon: "success",
-            title: "Payment Successful! 🎉",
-            html: `<b>Transaction ID:</b> <code>${paymentIntent.id}</code>`,
-            confirmButtonText: "Go to Dashboard",
-            timer: 8000,
-          });
-          navigate("/dashboard/profile");
-        } else {
-          throw new Error("Failed to store payment info.");
+        // Patch user badge but don't block if it fails
+        try {
+          await axiosSecure.patch(`/users/${email}`, { badge: "gold" });
+        } catch (patchErr) {
+          console.warn("Failed to update user badge, but payment succeeded", patchErr);
         }
+
+        await Swal.fire({
+          icon: "success",
+          title: "Payment Successful! 🎉",
+          html: `
+            <p>🎉 <strong>Congratulations!</strong> You're now a <strong>Gold Member</strong>! 🏅</p>
+            <br>
+            <p>You've officially unlocked <strong>Gold Member</strong> status — and with that comes exclusive perks!</p>
+            <p>🌟 You can now <strong>post more than 5 posts</strong>, enjoy greater flexibility, and make your voice heard even more in the community.</p>
+            <br>
+            <p>Keep shining and contributing — the best is yet to come! 🚀</p>
+          `,
+          confirmButtonText: "Go to Dashboard",
+          timer: 8000,
+        });
+
+        navigate("/dashboard/profile");
       } catch (err) {
-        setError("Payment succeeded, but we couldn’t update your membership. Contact support.");
+        console.error("Payment succeeded, but error after:", err);
+        navigate("/dashboard/profile"); // redirect anyway
       }
     } else {
       setError("Payment failed. Please try again.");
@@ -175,7 +188,7 @@ const PaymentForm = () => {
           />
         </div>
 
-        {/* Card */}
+        {/* Card Element */}
         <div>
           <label className="block mb-2 font-medium text-gray-700">Credit or Debit Card</label>
           <div className="p-3 border border-gray-300 rounded-md bg-gray-50">
@@ -183,8 +196,10 @@ const PaymentForm = () => {
           </div>
         </div>
 
+        {/* Error message */}
         {error && <p className="text-red-600 mt-2 text-center">{error}</p>}
 
+        {/* Submit button */}
         <button
           type="submit"
           disabled={!stripe || !clientSecret || processing}
@@ -208,11 +223,7 @@ const PaymentForm = () => {
                 stroke="currentColor"
                 strokeWidth="4"
               ></circle>
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8v8H4z"
-              ></path>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
             </svg>
           )}
           {processing ? "Processing Payment..." : `Pay $${amount.toFixed(2)}`}

@@ -105,12 +105,16 @@ const router = createBrowserRouter([
   },
   {
   path: "/payment",
-  element: <Payment />,
+  element: <PrivateRoute><Payment /></PrivateRoute>,
 },
  {
   path: "/forbidden",
   element: <div>you are not the admin</div>,
 },
+{
+   path: "/*",
+  element: <div>error page</div>,
+}
 ]);
 
 export default router;
