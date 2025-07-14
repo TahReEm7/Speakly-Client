@@ -20,6 +20,8 @@ import ManageActivities from "../Pages/ManageActivities/ManageActivities";
 import AdminProfile from "../Pages/AdminProfile/AdminProfile";
 import Payment from "../Payment/Payment";
 import AdminRoute from "./AdminRoute";
+import ErrorPage from "../Components/ErrorPage";
+import NotAdminPage from "../Components/NotAdminPage/NotAdminPage";
 
 const router = createBrowserRouter([
   {
@@ -109,11 +111,11 @@ const router = createBrowserRouter([
 },
  {
   path: "/forbidden",
-  element: <div>you are not the admin</div>,
+  element: <NotAdminPage></NotAdminPage> ,
 },
 {
    path: "/*",
-  element: <div>error page</div>,
+  element: <ErrorPage></ErrorPage>,
 }
 ]);
 

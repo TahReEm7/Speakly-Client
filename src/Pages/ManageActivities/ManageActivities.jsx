@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import toast from "react-hot-toast";
+import Swal from "sweetalert2";
 
 const REPORTS_PER_PAGE = 10;
 
@@ -14,7 +15,17 @@ const ManageActivities = () => {
   }, [axiosSecure]);
 
   const handleDelete = async (postId, commentId) => {
-    if (!window.confirm("Are you sure you want to remove this comment?")) return;
+    const result = await Swal.fire({
+      title: "Are you sure?",
+      text: "Do you really want to remove this comment?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Yes, remove it!",
+    });
+
+    if (!result.isConfirmed) return;
 
     try {
       const res = await axiosSecure.patch("/admin/remove-comment", {
@@ -30,10 +41,23 @@ const ManageActivities = () => {
     }
   };
 
-  const handleDismiss = (commentId) => {
+  const handleDismiss = async (commentId) => {
+    const result = await Swal.fire({
+      title: "Dismiss Report?",
+      text: "Are you sure you want to dismiss this report? This action cannot be undone.",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#aaa",
+      confirmButtonText: "Yes, dismiss",
+    });
+
+    if (!result.isConfirmed) return;
+
     setReports((prev) => prev.filter((r) => r._id !== commentId));
     toast.success("Report dismissed");
-    // Optional: PATCH to backend to update report status
+
+    // Optional: Add API call here to update report status on backend
   };
 
   // Pagination calculations
