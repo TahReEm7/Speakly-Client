@@ -85,15 +85,15 @@ const router = createBrowserRouter([
   },
    {
     path: "/dashboard/admin-profile",
-    element: <PrivateRoute><AdminProfile /></PrivateRoute> ,
+    element: <AdminRoute><PrivateRoute><AdminProfile /></PrivateRoute></AdminRoute> ,
   },
     {
     path: "/dashboard/make-announcement",
-    element: <PrivateRoute><MakeAnnouncement /></PrivateRoute> ,
+    element: <AdminRoute><PrivateRoute><MakeAnnouncement /></PrivateRoute></AdminRoute> ,
   },
   {
     path: "/dashboard/manage-activities",
-    element: <PrivateRoute><ManageActivities /></PrivateRoute> ,
+    element: <AdminRoute><PrivateRoute><ManageActivities /></PrivateRoute></AdminRoute> ,
   },
     ],
   },
