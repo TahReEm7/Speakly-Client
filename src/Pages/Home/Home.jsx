@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Helmet } from 'react-helmet';
 import BannerSection from '../../Components/Banner/BannerSection';
 import TagsSection from '../../Components/TagsSection/TagsSection';
 import AnnouncementsSection from '../../Components/Announcments/AnnouncementsSection';
@@ -13,9 +12,6 @@ const Home = () => {
   const [searchText, setSearchText] = useState(""); // ✅ new state
   return (
     <div>
-      <Helmet>
-        <title>Home || Speakly</title>
-      </Helmet>
       <Toaster position="top-center" reverseOrder={false} />
    
       {/* Pass setSearchText function as onSearch prop */}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
@@ -12,17 +12,14 @@ const PostsList = ({ selectedTag, searchText }) => {
   const [sortBy, setSortBy] = useState("newest");
   const limit = 5;
 
-
-
-  // Only use tanstack query for GET requests
-  const fetchPosts = async () => {
+  const fetchPosts = useCallback(async () => {
     let query = `?page=${page}&limit=${limit}`;
     if (selectedTag) query += `&tag=${selectedTag}`;
     if (sortBy) query += `&sort=${sortBy}`;
     if (searchText) query += `&search=${encodeURIComponent(searchText)}`;
     const res = await axiosSecure.get(`/posts${query}`);
     return res.data;
-  };
+  }, [page, selectedTag, sortBy, searchText, axiosSecure]);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["posts", page, selectedTag, sortBy, searchText],
@@ -52,7 +49,9 @@ const PostsList = ({ selectedTag, searchText }) => {
           className="border rounded px-3 py-1 text-sm"
         >
           <option value="newest">Newest</option>
-          <option value="top">Most Upvoted</option>
+          <option value="popular">Most Commented</option>
+          <option value="upvote">Most Upvoted</option>
+          <option value="downvote">Most Downvoted</option>
         </select>
       </div>
 
@@ -72,12 +71,11 @@ const PostsList = ({ selectedTag, searchText }) => {
               <h3 className="text-xl font-bold mb-1">{post.title}</h3>
             </Link>
             <div className="flex items-center space-x-2 text-gray-500 text-sm mb-2">
-            
-                <img
-                  src={post.author.image}
-                  alt={post.author.name}
-                  className="w-6 h-6 rounded-full object-cover"
-                />
+              <img
+                src={post.author?.image || "/default-avatar.png"}
+                alt={post.author?.name || "Unknown"}
+                className="w-6 h-6 rounded-full object-cover"
+              />
               <span>By {post.author?.name || "Unknown"}</span>
               <span>•</span>
               <span>{new Date(post.createdAt).toLocaleDateString()}</span>

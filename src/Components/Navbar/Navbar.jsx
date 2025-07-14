@@ -7,6 +7,7 @@ import { AuthContext } from "../../Context/AuthContext";
 import { scroller } from "react-scroll";
 import useAxiosSecure from "../../Hooks/useAxiosSecure"; // Adjust path as needed
 import { LayoutDashboard } from "lucide-react";
+import toast from "react-hot-toast";
 
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -45,17 +46,20 @@ const Navbar = () => {
       smooth: "easeInOutQuart",
       offset: -70,
     });
-    setIsDrawerOpen(false); // Close drawer if open
+    setIsDrawerOpen(false); 
   };
 
-  const handleLogout = async () => {
-    try {
-      await signOutUser();
-      setIsDrawerOpen(false);
-    } catch (err) {
-      console.error("Logout failed:", err);
-    }
-  };
+const handleLogout = async () => {
+  try {
+    await signOutUser();
+    toast.success("Logged out successfully!");
+    setIsDrawerOpen(false);
+    navigate("/"); 
+  } catch (err) {
+    console.error("Logout failed:", err);
+    toast.error("Logout failed. Please try again.");
+  }
+};
 
   const linkClass = ({ isActive }) =>
     isActive

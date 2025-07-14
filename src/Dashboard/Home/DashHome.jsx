@@ -28,7 +28,9 @@ const UserPosts = () => {
 
   useEffect(() => {
     if (!user?.email) {
-      setError("User email not available.");
+      // No error here, just clear posts and loading state
+      setPosts([]);
+      setError("");
       setLoading(false);
       return;
     }
@@ -37,12 +39,12 @@ const UserPosts = () => {
     axiosSecure
       .get(`/posts/user/${encodeURIComponent(user.email)}`)
       .then((res) => {
-        setPosts(res.data);
-        setError("");
+        setPosts(res.data || []); // Ensure it's an array even if undefined
+        setError(""); // Clear any previous errors
       })
       .catch((err) => {
         setError(err.response?.data?.error || "Failed to fetch user posts.");
-        setPosts([]);
+        setPosts([]); // Clear posts on error
       })
       .finally(() => setLoading(false));
   }, [user, axiosSecure]);
@@ -56,7 +58,9 @@ const UserPosts = () => {
     return posts.filter((post) => {
       const inTitle = post.title.toLowerCase().includes(lowerSearch);
       const inContent = post.contentSnippet.toLowerCase().includes(lowerSearch);
-      const inTags = post.tags.some((tag) => tag.toLowerCase().includes(lowerSearch));
+      const inTags = (post.tags || []).some((tag) =>
+        tag.toLowerCase().includes(lowerSearch)
+      );
       return inTitle || inContent || inTags;
     });
   }, [searchTerm, posts]);
@@ -73,28 +77,30 @@ const UserPosts = () => {
   }, [posts]);
 
   if (loading) return <GlobalLoader />;
-  if (error)
-    return <p className="text-red-600 text-center mt-4 font-semibold">{error}</p>;
-  if (posts.length === 0)
-    return <p className="text-center mt-4 font-semibold">No posts found.</p>;
 
   return (
     <div className="max-w-5xl mx-auto p-6 space-y-8">
-        <Helmet>
-            Dashboard || Speakly
-        </Helmet>
-      {/* Instructions */}
+      <Helmet>
+        <title>Dashboard || Speakly</title>
+      </Helmet>
+
+      {/* Instructions - always show */}
       <section className="bg-base-300 p-6 rounded shadow">
         <h2 className="text-2xl font-bold mb-3 text-center">Your Posts Dashboard</h2>
-        <p className=" mb-2">
+        <p className="mb-2">
           Here you can view all the posts you've authored. Use the search box below to
           quickly filter your posts by title, content, or tags.
         </p>
-        <p className="">
+        <p>
           The chart shows the distribution of your posts by tags, so you can see your
           most frequent topics at a glance.
         </p>
       </section>
+
+      {/* Show error if fetch failed */}
+      {error && (
+        <p className="text-red-600 text-center mt-4 font-semibold">{error}</p>
+      )}
 
       {/* Search Bar */}
       <div className="flex justify-center mb-6">
@@ -143,7 +149,9 @@ const UserPosts = () => {
       <section className="space-y-6">
         {filteredPosts.length === 0 ? (
           <p className="text-center text-gray-600 font-semibold">
-            No posts match your search.
+            {posts.length === 0
+              ? "You have no posts yet. Start posting to see your dashboard activities here."
+              : "No posts match your search."}
           </p>
         ) : (
           filteredPosts.map((post) => (
@@ -152,7 +160,7 @@ const UserPosts = () => {
               className="border rounded p-4 shadow hover:shadow-lg transition"
             >
               <h3 className="text-xl font-semibold mb-2">{post.title}</h3>
-              <p className=" mb-2">{post.contentSnippet}</p>
+              <p className="mb-2">{post.contentSnippet}</p>
               <div className="flex flex-wrap gap-2 mb-2">
                 {(post.tags || []).map((tag) => (
                   <span
