@@ -122,7 +122,6 @@ useEffect(() => {
       }
     } catch (error) {
       console.error("Post creation error:", error);
-      toast.error("Something went wrong.");
     }
   };
 
@@ -164,7 +163,7 @@ useEffect(() => {
       <Helmet>
         Add Posts || Speakly
       </Helmet>
-      <div className="max-w-3xl mx-auto p-8">
+      <div className="max-w-3xl mx-auto md:p-8 p-2">
         {canPost ? (
           <>
             <h2 className="text-3xl font-bold text-blue-700 mb-6">Add New Post</h2>

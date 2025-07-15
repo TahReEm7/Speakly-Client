@@ -9,6 +9,8 @@ import { Helmet } from "react-helmet";
 import { AuthContext } from "../Context/AuthContext";
 import { saveUserToDb } from "../Components/saveUserToDb/saveUserToDb";
 import { useForm } from "react-hook-form";
+import useImageUpload from "../Hooks/uploadImageToImgbb";
+
 
 const fadeIn = {
   hidden: { opacity: 0, y: 30 },
@@ -22,6 +24,7 @@ const Signup = () => {
   const from = location.state?.from?.pathname || "/";
 
   const [active, setActive] = useState(false);
+  const { uploadImageToImgbb, uploading, error } = useImageUpload();
 
   const {
     register,
@@ -35,6 +38,20 @@ const Signup = () => {
 
   const password = watch("password");
   const confirmPassword = watch("confirmPassword");
+
+  // Upload image on file input change
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    try {
+      const url = await uploadImageToImgbb(file);
+      setValue("photoURL", url);
+      toast.success("Image uploaded successfully!");
+    } catch {
+      toast.error("Image upload failed.");
+    }
+  };
 
   const onSubmit = async (data) => {
     const { name, photoURL, email, password, checkbox } = data;
@@ -60,6 +77,7 @@ const Signup = () => {
 
     try {
       const res = await createUser(email, password);
+      // Here photoURL is the ImgBB URL after upload
       await updateProfile(res.user, { displayName: name, photoURL });
       await saveUserToDb(res.user);
       toast.success("Registration successful!");
@@ -125,15 +143,12 @@ const Signup = () => {
             <input
               type="file"
               accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files[0];
-                if (file) {
-                  const previewURL = URL.createObjectURL(file);
-                  setValue("photoURL", previewURL);
-                }
-              }}
+              onChange={handleFileChange}
               className="file-input file-input-bordered w-full"
+              disabled={uploading}
             />
+            {uploading && <p className="text-blue-600 mt-1">Uploading image...</p>}
+            {error && <p className="text-red-600 mt-1">{error}</p>}
             {getValues("photoURL") && (
               <img
                 src={getValues("photoURL")}
@@ -236,6 +251,7 @@ const Signup = () => {
           className="btn btn-outline btn-success w-full"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
+          disabled={uploading}
         >
           Register
         </motion.button>

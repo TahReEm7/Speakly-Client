@@ -4,6 +4,8 @@ import toast, { Toaster } from "react-hot-toast";
 import { Helmet } from "react-helmet";
 import { AuthContext } from "../../Context/AuthContext";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
+import useImageUpload from "../../Hooks/uploadImageToImgbb";
+
 
 const UpdateProfile = () => {
   const { user, updateUserProfile } = useContext(AuthContext);
@@ -15,6 +17,8 @@ const UpdateProfile = () => {
   const [dob, setDob] = useState("");
   const [location, setLocation] = useState("");
   const [bio, setBio] = useState("");
+
+  const { uploadImageToImgbb, uploading, error } = useImageUpload();
 
   useEffect(() => {
     if (!user?.email) return;
@@ -29,6 +33,20 @@ const UpdateProfile = () => {
         toast.error("Failed to load profile info");
       });
   }, [user?.email, axiosSecure]);
+
+  // New handler to upload file and set photoURL from ImgBB
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    try {
+      const uploadedUrl = await uploadImageToImgbb(file);
+      setPhotoURL(uploadedUrl);
+      toast.success("Image uploaded successfully!");
+    } catch {
+      toast.error("Image upload failed.");
+    }
+  };
 
   const handleUpdate = async (e) => {
     e.preventDefault();
@@ -82,21 +100,24 @@ const UpdateProfile = () => {
           </div>
 
           <div>
-            <label className="block text-blue-600 mb-1">Photo URL</label>
+            <label className="block text-blue-600 mb-1">Photo</label>
             <input
               type="file"
               accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files[0];
-                if (file) {
-                  const localImageURL = URL.createObjectURL(file);
-                  setPhotoURL(localImageURL);
-                }
-              }}
+              onChange={handleFileChange}  // Use new handler
               className="w-full border border-gray-300 p-2 rounded focus:ring focus:ring-blue-200 bg-white"
+              disabled={uploading}
             />
 
-            {photoURL && (
+            {uploading && (
+              <p className="text-blue-600 mt-1">Uploading image...</p>
+            )}
+
+            {error && (
+              <p className="text-red-600 mt-1">{error}</p>
+            )}
+
+            {photoURL && !uploading && (
               <img
                 src={photoURL}
                 alt="Preview"
@@ -141,12 +162,13 @@ const UpdateProfile = () => {
             <button
               type="button"
               onClick={handleCancel}
-              className="flex-1 py-2 bg-gray-300 800 rounded hover:bg-gray-400 transition"
+              className="flex-1 py-2 bg-gray-300 rounded hover:bg-gray-400 transition"
             >
               Cancel
             </button>
             <button
               type="submit"
+              disabled={uploading}
               className="flex-1 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
             >
               Save Changes
